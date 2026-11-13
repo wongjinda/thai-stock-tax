@@ -782,6 +782,26 @@ tr.grp.l2:hover .gh,tr.grp.l3:hover .gh{background:var(--accent-2)}
 .authbox .aulinks{display:flex;flex-direction:column;gap:6px;font-size:13.5px}.authbox .aulinks.hide{display:none}
 .authbox .aulinks a{color:var(--accent);cursor:pointer;text-decoration:underline}
 .aumsg{font-size:14px;color:var(--bad);min-height:1.3em}.aumsg.ok{color:var(--muted)}
+
+.userbar{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--cover-mut)}
+.userbar .ub-who{display:flex;align-items:center;gap:8px;min-width:0}
+.userbar .ub-who b{color:var(--cover-ink);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.userbar .ub-btn{font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;border-radius:8px;padding:5px 10px;background:rgba(255,255,255,.1);color:var(--cover-ink);border:1px solid rgba(255,255,255,.22);white-space:nowrap}
+.userbar .ub-btn:hover{background:rgba(255,255,255,.2)}
+.userbar .ub-ver{font-size:11.5px;opacity:.8}
+.mubar{padding:10px 4px 2px;color:var(--muted)}
+.mubar .ub-who b{color:var(--ink)}
+.mubar .ub-btn{background:var(--card);color:var(--bad);border-color:var(--bad-line)}
+
+.pagehead{position:relative}
+.ubtop{position:absolute;top:22px;right:28px;flex-direction:row;align-items:center;gap:10px;flex-wrap:nowrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 8px 6px 12px;color:var(--muted);max-width:46%}
+.ubtop .ub-who{gap:8px}
+.ubtop .ub-who b{color:var(--ink);max-width:220px}
+.ubtop .ub-btn{background:var(--card);color:var(--bad);border-color:var(--bad-line)}
+.ubtop .ub-btn:hover{background:var(--subtle)}
+.ubtop .ub-ver{white-space:nowrap;padding-left:2px;border-left:1px solid var(--line);padding-left:10px}
+@media (max-width:1100px){.ubtop{position:static;margin-top:10px;max-width:none;width:fit-content}}
+@media (max-width:760px){.ubtop{display:none}}
 </style>
 </head>
 <body>
@@ -821,6 +841,7 @@ tr.grp.l2:hover .gh,tr.grp.l3:hover .gh{background:var(--accent-2)}
   </nav>
   <button type="button" class="tally" id="tally" title="ดูรายละเอียดในสรุปภาษี"></button>
   <div class="sidefoot">
+    <div class="userbar"></div>
     <span id="sync" class="sync"></span>
     <div class="themebtn" id="themebtn" title="ธีมสี"><button type="button" data-theme-set="light">☀ สว่าง</button><button type="button" data-theme-set="dark">🌙 มืด</button><button type="button" data-theme-set="auto">อัตโนมัติ</button></div>
   </div>
@@ -828,7 +849,7 @@ tr.grp.l2:hover .gh,tr.grp.l3:hover .gh{background:var(--accent-2)}
 <div class="content">
 <div class="robanner" id="robanner"></div>
 <div class="mtop"><b id="mtitle"></b><button type="button" class="mcv" data-cv aria-label="แปลงสกุลเงิน">$⇆฿</button><button type="button" id="mtally"></button></div>
-<div class="pagehead" id="pagehead"><h1></h1><p></p></div>
+<div class="pagehead" id="pagehead"><h1></h1><p></p><div class="userbar ubtop"></div></div>
 <main>
 
 <!-- DASHBOARD -->
@@ -1040,6 +1061,7 @@ tr.grp.l2:hover .gh,tr.grp.l3:hover .gh{background:var(--accent-2)}
     <h2>การจัดเก็บ / สำรองข้อมูล</h2>
     <div class="note" id="sync-detail"></div>
     <div class="note" id="auth-box" style="margin-top:8px"></div>
+    <p class="sub" id="ver-line"></p>
     <p class="sub">ข้อมูลบันทึกในฐานข้อมูล Supabase ภายใต้บัญชีที่เข้าสู่ระบบ (เห็นได้เฉพาะเจ้าของบัญชี) และเก็บสำเนาไว้ในเครื่องด้วย · แนะนำให้คัดลอกข้อมูลสำรองเก็บไว้เป็นระยะ</p>
     <div class="row">
       <button class="btn" id="btn-copy">คัดลอกข้อมูลสำรอง (JSON)</button>
@@ -1111,6 +1133,7 @@ tr.grp.l2:hover .gh,tr.grp.l3:hover .gh{background:var(--accent-2)}
   <button type="button" data-go="rules"><i>§</i>หลักเกณฑ์<span>กฎหมายและวิธีคำนวณ</span></button>
   <button type="button" data-cv><i>⇆</i>แปลงสกุลเงิน<span>แปลงดอลลาร์เป็นบาทตามอัตราของวันที่เลือก</span></button>
   <div class="mrow"><span id="msync" class="muted"></span></div>
+  <div class="userbar mubar"></div>
   <div class="themebtn mtheme"><button type="button" data-theme-set="light">☀ สว่าง</button><button type="button" data-theme-set="dark">🌙 มืด</button><button type="button" data-theme-set="auto">อัตโนมัติ</button></div>
 </div>
 <div class="toast" id="toast"></div>
@@ -2737,18 +2760,35 @@ authEl('au-signup').onclick = () => authDo('signup');
 authEl('au-forgot').onclick = e => { e.preventDefault(); authDo('forgot'); };
 authEl('au-local').onclick = e => { e.preventDefault(); try{ localStorage.setItem(LS+'-nologin','1'); }catch(_){} authHide(); };
 authEl('auth').addEventListener('keydown', e=>{ e.stopPropagation(); if(e.key==='Enter' && e.target.id==='au-email'){ e.preventDefault(); authEl('au-pass').focus(); } }, true);
+const APP_VERSION = '1.1.0', APP_BUILD = '2026-11-13';
+function doLogout(){
+  confirmBox('ออกจากระบบ? ข้อมูลยังอยู่ในฐานข้อมูล และสำเนาในเครื่องนี้จะถูกล้าง', async () => {
+    try{ if(CLOUD.timer){ clearTimeout(CLOUD.timer); CLOUD.timer = null; await cloudPush(); } }catch(_){}
+    AUTH.wipe = true;
+    try{ await CLOUD.sb.auth.signOut(); }catch(_){}
+  });
+}
+function renderUserBar(){
+  const vl = document.getElementById('ver-line'); if(vl) vl.textContent = `เวอร์ชันแอป ${APP_VERSION} (${fmtDate(APP_BUILD)})`;
+  const ver = `<span class="ub-ver">เวอร์ชัน ${APP_VERSION} · ${fmtDate(APP_BUILD)}</span>`;
+  const html = CLOUD.uid
+    ? `<div class="ub-who"><span aria-hidden="true">👤</span><b title="${esc(CLOUD.email||'')}">${esc(CLOUD.email||'')}</b><button type="button" class="ub-btn" data-ub="out">ออกจากระบบ</button></div>${ver}`
+    : `<div class="ub-who"><span aria-hidden="true">👤</span><b>ยังไม่ได้เข้าสู่ระบบ</b><button type="button" class="ub-btn" data-ub="in">เข้าสู่ระบบ</button></div>${ver}`;
+  document.querySelectorAll('.userbar').forEach(el=>{ if(el.innerHTML !== html) el.innerHTML = html; });
+}
+document.addEventListener('click', e=>{
+  const b = e.target.closest && e.target.closest('[data-ub]'); if(!b) return;
+  if(b.dataset.ub === 'out') doLogout(); else authShow('login');
+});
 function renderAuthBox(){
+  renderUserBar();
   const el = document.getElementById('auth-box'); if(!el) return;
   el.innerHTML = CLOUD.uid
     ? `เข้าสู่ระบบด้วย <b>${esc(CLOUD.email||'')}</b> <button class="btn sm ghost" id="btn-logout" style="margin-left:8px">ออกจากระบบ</button>`
     : `ยังไม่ได้เข้าสู่ระบบ <button class="btn sm" id="btn-login" style="margin-left:8px">เข้าสู่ระบบ / สมัครสมาชิก</button>`;
   const lo = document.getElementById('btn-logout'), li = document.getElementById('btn-login');
   if(li) li.onclick = () => authShow('login');
-  if(lo) lo.onclick = () => confirmBox('ออกจากระบบ? ข้อมูลยังอยู่ในฐานข้อมูล และสำเนาในเครื่องนี้จะถูกล้าง', async () => {
-    try{ if(CLOUD.timer){ clearTimeout(CLOUD.timer); CLOUD.timer = null; await cloudPush(); } }catch(_){}
-    AUTH.wipe = true;
-    try{ await CLOUD.sb.auth.signOut(); }catch(_){}
-  });
+  if(lo) lo.onclick = doLogout;
 }
 async function cloudStart(user){
   CLOUD.uid = user.id; CLOUD.email = user.email || ''; CLOUD.known = newKnown(); CLOUD.tomb = {}; CLOUD.fx = {};
