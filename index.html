@@ -816,7 +816,6 @@ tr.grp.l2:hover .gh,tr.grp.l3:hover .gh{background:var(--accent-2)}
   <label class="f">รหัสผ่าน (อย่างน้อย 6 ตัวอักษร)<input type="password" id="au-pass" autocomplete="current-password"></label>
   <div id="au-msg" class="aumsg"></div>
   <button type="submit" class="btn" id="au-login">เข้าสู่ระบบ</button>
-  <button type="button" class="btn ghost" id="au-signup">สมัครสมาชิกใหม่</button>
   <div class="aulinks" id="au-links"><a id="au-forgot" href="#">ลืมรหัสผ่าน</a><a id="au-local" href="#">ใช้งานโดยไม่เข้าสู่ระบบ (เก็บในเครื่องนี้เท่านั้น)</a></div>
 </form></div>
 
@@ -2688,13 +2687,13 @@ function authShow(mode, msg){
   authEl('au-email-f').classList.toggle('hide', rec);
   authEl('au-login').textContent = rec ? 'บันทึกรหัสผ่านใหม่' : 'เข้าสู่ระบบ';
   authEl('au-pass').autocomplete = rec ? 'new-password' : 'current-password';
-  for(const id of ['au-signup','au-links']) authEl(id).classList.toggle('hide', rec);
+  authEl('au-links').classList.toggle('hide', rec);
   authMsg(msg || '');
   setTimeout(()=>{ try{ authEl(rec ? 'au-pass' : 'au-email').focus(); }catch(_){} }, 50);
 }
 function authHide(){ authEl('auth').classList.add('hide'); }
 function authMsg(m, ok){ const el = authEl('au-msg'); el.textContent = m || ''; el.className = 'aumsg' + (ok ? ' ok' : ''); }
-const AUTH_ERR = [[/invalid login/i,'อีเมลหรือรหัสผ่านไม่ถูกต้อง'],[/not confirmed/i,'ยังไม่ได้ยืนยันอีเมล — เปิดลิงก์ในอีเมลที่ส่งไปก่อน'],[/already registered|already been registered/i,'อีเมลนี้สมัครไว้แล้ว — กด “เข้าสู่ระบบ”'],[/at least 6|should be at least|weak/i,'รหัสผ่านต้องยาวอย่างน้อย 6 ตัวอักษร'],[/rate limit|too many|security purposes/i,'ทำรายการถี่เกินไป รอสักครู่แล้วลองใหม่'],[/fetch|network/i,'เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่'],[/valid email|invalid.*email/i,'รูปแบบอีเมลไม่ถูกต้อง']];
+const AUTH_ERR = [[/invalid login/i,'อีเมลหรือรหัสผ่านไม่ถูกต้อง'],[/not confirmed/i,'ยังไม่ได้ยืนยันอีเมล — เปิดลิงก์ในอีเมลที่ส่งไปก่อน'],[/at least 6|should be at least|weak/i,'รหัสผ่านต้องยาวอย่างน้อย 6 ตัวอักษร'],[/rate limit|too many|security purposes/i,'ทำรายการถี่เกินไป รอสักครู่แล้วลองใหม่'],[/fetch|network/i,'เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่'],[/valid email|invalid.*email/i,'รูปแบบอีเมลไม่ถูกต้อง']];
 const authErr = e => { const m = (e && e.message) || String(e||''); for(const [re, th] of AUTH_ERR) if(re.test(m)) return th; return 'ไม่สำเร็จ: ' + m; };
 const authRedirect = () => /^https?:/.test(location.protocol) ? location.origin + location.pathname : undefined;
 async function authDo(kind){
@@ -2708,11 +2707,6 @@ async function authDo(kind){
     } else if(kind === 'forgot'){
       if(!email) throw new Error('valid email');
       sbOk(await CLOUD.sb.auth.resetPasswordForEmail(email, {redirectTo:authRedirect()})); authMsg('ส่งลิงก์ตั้งรหัสผ่านใหม่ไปที่อีเมลแล้ว', true);
-    } else if(kind === 'signup'){
-      if(!email) throw new Error('valid email'); if(pass.length < 6) throw new Error('at least 6');
-      const d = sbOk(await CLOUD.sb.auth.signUp({email, password:pass, options:{emailRedirectTo:authRedirect()}}));
-      if(d && d.user && Array.isArray(d.user.identities) && !d.user.identities.length) throw new Error('already registered');
-      if(!d || !d.session) authMsg('สมัครแล้ว — เปิดอีเมลแล้วกดลิงก์ยืนยัน จากนั้นกลับมากด “เข้าสู่ระบบ”', true); else authMsg('');
     } else {
       sbOk(await CLOUD.sb.auth.signInWithPassword({email, password:pass})); authMsg('');
     }
@@ -2720,11 +2714,10 @@ async function authDo(kind){
   finally{ AUTH.busy = false; }
 }
 authEl('auth-form').addEventListener('submit', e=>{ e.preventDefault(); authDo('login'); });
-authEl('au-signup').onclick = () => authDo('signup');
 authEl('au-forgot').onclick = e => { e.preventDefault(); authDo('forgot'); };
 authEl('au-local').onclick = e => { e.preventDefault(); try{ localStorage.setItem(LS+'-nologin','1'); }catch(_){} authHide(); };
 authEl('auth').addEventListener('keydown', e=>{ e.stopPropagation(); if(e.key==='Enter' && e.target.id==='au-email'){ e.preventDefault(); authEl('au-pass').focus(); } }, true);
-const APP_VERSION = '1.2.1', APP_BUILD = '2026-11-14';
+const APP_VERSION = '1.2.2', APP_BUILD = '2026-11-14';
 function doLogout(){
   confirmBox('ออกจากระบบ? ข้อมูลยังอยู่ในฐานข้อมูล และสำเนาในเครื่องนี้จะถูกล้าง', async () => {
     try{ if(CLOUD.timer){ clearTimeout(CLOUD.timer); CLOUD.timer = null; await cloudPush(); } }catch(_){}
@@ -2749,7 +2742,7 @@ function renderAuthBox(){
   const el = document.getElementById('auth-box'); if(!el) return;
   el.innerHTML = CLOUD.uid
     ? `เข้าสู่ระบบด้วย <b>${esc(CLOUD.email||'')}</b> <button class="btn sm ghost" id="btn-logout" style="margin-left:8px">ออกจากระบบ</button>`
-    : `ยังไม่ได้เข้าสู่ระบบ <button class="btn sm" id="btn-login" style="margin-left:8px">เข้าสู่ระบบ / สมัครสมาชิก</button>`;
+    : `ยังไม่ได้เข้าสู่ระบบ <button class="btn sm" id="btn-login" style="margin-left:8px">เข้าสู่ระบบ</button>`;
   const lo = document.getElementById('btn-logout'), li = document.getElementById('btn-login');
   if(li) li.onclick = () => authShow('login');
   if(lo) lo.onclick = doLogout;
