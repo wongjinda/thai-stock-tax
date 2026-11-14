@@ -4,71 +4,58 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>คำนวณภาษีหุ้นต่างประเทศ & เงินปันผล (ไทย)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B1D47'/%3E%3Ctext x='32' y='47' font-size='40' font-weight='700' text-anchor='middle' fill='%23E8C25A' font-family='sans-serif'%3E%E0%B8%BF%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&family=Bai+Jamjuree:wght@500;600;700&display=swap" rel="stylesheet">
 <script>try{var _t=(JSON.parse(localStorage.getItem('th-foreign-stock-tax-v1')||'{}').settings||{}).theme||'auto';var _d=_t==='dark'||(_t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=_d?'dark':'light';}catch(e){}</script>
 <style>
-:root{
-  --bg:#f6f4ef; --card:#fff; --field:#fff; --subtle:#faf9f6; --ink:#1d2321; --muted:#68706c; --line:#e3e0d8; --dim:#aaa;
-  --accent:#0f5c55; --accent-strong:#0f5c55; --accent-2:#e7f1ef; --warn:#a4561a; --warn-bg:#fdf3e8;
-  --bad:#a12d2d; --bad-bg:#fde8e8; --bad-line:#e7c9c9; --good:#1f7a43; --good-bg:#e3f3e9; --info:#2c4d9a; --info-bg:#e8eefb;
-  --tag-bg:#eee; --tag-ink:#555; --flash:#fff4c2; --toast-bg:#1d2321; --toast-ink:#fff; --shadow:rgba(20,25,24,.18);
-  --radius:12px; color-scheme:light;
-}
-:root[data-theme=dark]{
-  --bg:#121615; --card:#1b201f; --field:#141817; --subtle:#202625; --ink:#e4e8e6; --muted:#97a19d; --line:#2f3735; --dim:#5d6663;
-  --accent:#5cc2b4; --accent-strong:#16675e; --accent-2:#1d3532; --warn:#e7a466; --warn-bg:#3a2a1a;
-  --bad:#f08a8a; --bad-bg:#3d2224; --bad-line:#5a3335; --good:#6fd39a; --good-bg:#1c3527; --info:#9db8f2; --info-bg:#22293d;
-  --tag-bg:#2a302f; --tag-ink:#b9c2bf; --flash:#4a4320; --toast-bg:#e4e8e6; --toast-ink:#121615; --shadow:rgba(0,0,0,.5);
-  color-scheme:dark;
-}
+:root{ --toast-bg:#1d2321; --toast-ink:#fff; color-scheme:light}
+:root[data-theme=dark]{ --toast-bg:#e4e8e6; --toast-ink:#121615;
+  color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Thai",system-ui,sans-serif;font-size:15px;line-height:1.55}
-.num,input[type=number],.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
-header{background:var(--accent-strong);color:#fff;padding:22px 24px 0}
-header h1{margin:0;font-size:22px;font-weight:600}
-header p{margin:4px 0 14px;opacity:.85;font-size:14px}
+body{margin:0;color:var(--ink)}
+
 nav{display:flex;gap:4px;overflow-x:auto}
 nav button{background:transparent;border:0;color:#fff;opacity:.75;padding:10px 14px;font:inherit;font-weight:500;cursor:pointer;border-radius:10px 10px 0 0;white-space:nowrap}
 nav button.on{background:var(--bg);color:var(--accent);opacity:1}
-main{max-width:1440px;margin:0 auto;padding:18px 16px 50px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:16px}
-.card h2{font-size:17px;margin:0 0 4px;font-weight:600}
-.card h3{font-size:15px;margin:14px 0 6px;font-weight:600}
-.sub{color:var(--muted);font-size:13.5px;margin:0 0 12px}
+
+.card{background:var(--card);border:1px solid var(--line);margin-bottom:16px}
+.card h2{margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 16px}
-label.f{display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--muted)}
-input,select,textarea{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:var(--field);width:100%}
-input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+label.f{display:flex;flex-direction:column;gap:4px}
+input,select,textarea{font:inherit;color:var(--ink);border:1px solid var(--line);padding:7px 9px;background:var(--field);width:100%}
+input:focus,select:focus,textarea:focus{border-color:transparent}
 .chk{display:flex;gap:9px;align-items:flex-start;font-size:14px;color:var(--ink)}
 .chk input{width:auto;margin-top:4px}
-.btn{font:inherit;font-weight:500;border:1px solid var(--accent-strong);background:var(--accent-strong);color:#fff;border-radius:8px;padding:7px 14px;cursor:pointer}
-.btn.ghost{background:var(--card);color:var(--accent);border-color:var(--accent)}
-.btn.sm{padding:3px 9px;font-size:13px}
+.btn{font:inherit;border:1px solid var(--accent-strong);background:var(--accent-strong);color:#fff;padding:7px 14px;cursor:pointer}
+.btn.ghost{background:var(--card)}
+.btn.sm{font-size:13px}
 .btn.del{background:var(--card);color:var(--bad);border-color:var(--bad-line)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.tablewrap{border:1px solid var(--line)}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{padding:5px 5px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
-th{background:var(--subtle);font-weight:600;font-size:13px;color:var(--muted);white-space:nowrap}
+
 td.r,th.r{text-align:right}
 tbody tr:last-child td{border-bottom:0}
-td input,td select{padding:4px 5px;font-size:13px;min-width:0 !important;width:100%}
+td input,td select{padding:4px 5px;min-width:0 !important;width:100%}
 td input[type=date]{min-width:0}
-tfoot td{font-weight:600;background:var(--subtle);border-top:1px solid var(--line)}
+tfoot td{font-weight:600;border-top:1px solid var(--line)}
 .pos{color:var(--good)} .neg{color:var(--bad)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
-.kpi .l{font-size:13px;color:var(--muted)} .kpi .v{font-size:22px;font-weight:600;margin-top:2px}
-.kpi.hl{background:var(--accent-strong);color:#fff;border-color:var(--accent-strong)} .kpi.hl .l{color:#d5ebe7}
-.note{background:var(--accent-2);border-radius:10px;padding:10px 14px;font-size:13.5px;margin:10px 0}
-.warn{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 14px;font-size:13.5px;margin:10px 0}
+.kpi{background:var(--card);border:1px solid var(--line);padding:14px 16px}
+.kpi .l{font-size:13px;color:var(--muted)} .kpi .v{margin-top:2px}
+.kpi.hl{border-color:var(--accent-strong)} 
+.note{padding:10px 14px;margin:10px 0}
+.warn{background:var(--warn-bg);color:var(--warn);padding:10px 14px;font-size:13.5px;margin:10px 0}
 .warn ul{margin:4px 0 0;padding-left:18px}
-.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--tag-bg);color:var(--tag-ink)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;background:var(--tag-bg);color:var(--tag-ink)}
 .tag.t{background:var(--bad-bg);color:var(--bad)} .tag.e{background:var(--good-bg);color:var(--good)} .tag.d{background:var(--info-bg);color:var(--info)}
 .calc td{border-bottom:1px dashed var(--line)}
-.calc tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
+.calc tr.tot td{font-weight:700;border-bottom:0}
 .hide{display:none}
 .fxsrc{font-size:10.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fxsrc.st{color:var(--warn)}
@@ -77,15 +64,15 @@ details summary{cursor:pointer;font-weight:600}
 .muted{color:var(--muted)}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--toast-bg);color:var(--toast-ink);padding:9px 16px;border-radius:9px;font-size:14px;opacity:0;transition:.25s;pointer-events:none}
 .toast.on{opacity:1}
-.modal{position:fixed;inset:0;background:rgba(20,25,24,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:100}
-.modal .box{background:var(--card);border-radius:14px;max-width:460px;width:100%;padding:20px}
+
+
 
 /* fit tables to width without horizontal scrolling */
 .tablewrap{overflow-x:visible}
 .tablewrap table{table-layout:fixed}
 th{white-space:normal;line-height:1.3}
 td{overflow-wrap:anywhere}
-td.r.num{font-size:13px}
+
 #t-trades th:nth-child(1){width:14%}#t-trades th:nth-child(2){width:7%}#t-trades th:nth-child(3){width:9%}
 #t-trades th:nth-child(4){width:8%}#t-trades th:nth-child(5){width:9%}#t-trades th:nth-child(6){width:7%}
 #t-trades th:nth-child(7){width:8%}#t-trades th:nth-child(8){width:14%}#t-trades th:nth-child(9){width:14%}#t-trades th:nth-child(10){width:74px}
@@ -112,15 +99,15 @@ td.r.num{font-size:13px}
 }
 
 td.act{white-space:nowrap;text-align:right} td.act .btn{margin-left:3px;padding:2px 7px}
-.qa{border:1px solid var(--accent);background:var(--accent-2);border-radius:12px;padding:12px 14px;margin:0 0 14px}
-.qa .qh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap}
-.qa .qh b{color:var(--accent)} .qa .qh span{font-size:12.5px;color:var(--muted)}
+.qa{padding:12px 14px;margin:0 0 14px}
+.qa .qh{display:flex;justify-content:space-between;margin-bottom:8px;gap:8px;flex-wrap:wrap}
+ .qa .qh span{font-size:12.5px;color:var(--muted)}
 .qa .qg{display:grid;gap:8px 10px;align-items:end}
-#qa-trades .qg{grid-template-columns:1.2fr 1.5fr 1fr 1fr 1fr .8fr .8fr 1.1fr auto}
+
 #qa-trades.qsplit .qg{grid-template-columns:1.2fr 1.5fr 1fr 1fr 1fr 3fr auto}
 .seg button{white-space:nowrap;font-size:13px !important}
-#qa-divs .qg{grid-template-columns:1.3fr 1fr 1.4fr 1fr 1fr .8fr 1.1fr auto}
-#qa-remits .qg{grid-template-columns:1.2fr 1.2fr 1.2fr 2fr auto}
+
+
 .qa label.f{font-size:12.5px;position:relative}
 .qa input,.qa select{padding:6px 7px;font-size:14px}
 .qa .hint{font-size:11.5px;color:var(--muted);min-height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -142,7 +129,7 @@ tr.flash td{animation:flash 2.2s ease-out}
 #t-stocks tr.sr td:first-child b{color:var(--accent)}
 #t-stocks .s2{display:block;font-size:11.5px;color:var(--muted)}
 #t-stocks tr.det>td{background:var(--subtle);padding:8px 10px 12px}
-#t-stocks tr.det table{background:var(--card);border:1px solid var(--line);border-radius:8px;table-layout:auto}
+#t-stocks tr.det table{background:var(--card);border:1px solid var(--line);border-radius:8px}
 #t-stocks th:first-child{width:11%}
 .caret{display:inline-block;width:12px;color:var(--muted);transition:transform .15s}.open .caret{transform:rotate(90deg)}
 
@@ -170,7 +157,7 @@ tr.flash td{animation:flash 2.2s ease-out}
 .dwrap .dpick:hover{opacity:1}
 input.bad{border-color:var(--bad);outline:1px solid var(--bad)}
 
-.cal{position:fixed;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px var(--shadow);padding:10px;width:272px;font-size:14px}
+.cal{position:fixed;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px var(--shadow);padding:10px;width:272px;font-size:14px}
 .cal .ch{display:flex;gap:4px;align-items:center;margin-bottom:6px}
 .cal .ch select{padding:4px;font-size:13.5px;width:auto;flex:1;min-width:0}
 .cal .ch button{border:0;background:var(--accent-2);color:var(--accent);border-radius:7px;width:28px;height:28px;font-size:17px;cursor:pointer;flex:none}
@@ -185,12 +172,12 @@ input.bad{border-color:var(--bad);outline:1px solid var(--bad)}
 .cal .cf button:hover{background:var(--accent-2)}
 .sorth{cursor:pointer;user-select:none}.sorth:hover{color:var(--accent)}.sorth .sarr{color:var(--accent)}
 
-.hrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+
 .sync{font-size:12.5px;background:rgba(255,255,255,.14);border-radius:99px;padding:3px 11px;white-space:nowrap;cursor:default}
 .sync[data-state=denied],.sync[data-state=quota],.sync[data-state=error]{background:var(--warn-bg);color:var(--warn)}
 
-.hctl{display:flex;gap:8px;align-items:center}
-.themebtn{display:flex;background:rgba(255,255,255,.14);border-radius:99px;padding:2px}
+
+.themebtn{background:rgba(255,255,255,.14);border-radius:99px;padding:2px}
 .themebtn button{border:0;background:transparent;color:#fff;opacity:.7;font:inherit;font-size:12.5px;padding:2px 9px;border-radius:99px;cursor:pointer;white-space:nowrap}
 .themebtn button.on{background:rgba(255,255,255,.22);opacity:1}
 body,.card,.kpi,input,select,textarea,th,td{transition:background-color .2s,border-color .2s,color .2s}
@@ -200,58 +187,46 @@ tr.splitrow td{background:color-mix(in srgb, var(--info-bg) 45%, transparent)}
 
 .grpctl{margin:0 0 8px;gap:6px}
 tr.grp{cursor:pointer}
-tr.grp td{background:var(--subtle);border-bottom:1px solid var(--line);padding:7px 8px}
-tr.grp:hover td{background:var(--accent-2)}
-tr.grp .gh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-tr.grp .gcount{font-size:12.5px;color:var(--muted)}
-tr.grp .gchips{display:flex;gap:4px;flex-wrap:wrap;flex:1}
-tr.grp .gsum{font-size:12.5px;color:var(--muted);margin-left:auto;white-space:nowrap}
-tr.grp.open .caret{transform:rotate(90deg)}
+
+
+
+
+
+tr.grp .gsum{font-size:12.5px;white-space:nowrap}
+
 @media (max-width:760px){ .tablewrap table.edit tbody tr.grp{display:block;padding:8px 10px;background:var(--subtle)} .tablewrap table.edit tbody tr.grp td{background:transparent} }
 
-tr.grp.l1 td{background:var(--accent-2);font-size:15px}
-tr.grp .gchips .tag{background:var(--card);border:1px solid var(--line)}
-tr.grp.l2 .gh{padding-left:18px}
-tr.grp.l3 .gh{padding-left:36px}
+
+
+
+
 tr.grp.l3 td{background:var(--card)}
 tr.grp .tag .pos,tr.grp .tag .neg{font-weight:600}
 @media (max-width:760px){ tr.grp.l2 .gh{padding-left:8px} tr.grp.l3 .gh{padding-left:16px} }
 
 /* ===================== REDESIGN: "สมุดภาษี" ===================== */
-:root{
-  --bg:#EDF0F3; --card:#FFFFFF; --field:#FFFFFF; --subtle:#F5F7F9; --ink:#172238; --muted:#5D6878; --line:#DCE1E7; --dim:#A9B1BC;
-  --accent:#2856A6; --accent-strong:#2856A6; --accent-2:#E8EEF8; --cover:#1B2A47; --cover-ink:#DCE3EF; --cover-mut:#8C9AB3;
-  --saffron:#D69A1E; --saffron-bg:#FBF1DC;
-  --good:#1D7A4C; --good-bg:#E3F2EA; --bad:#B33A3A; --bad-bg:#F9E6E6; --bad-line:#EBC9C9; --info:#4A4FA8; --info-bg:#ECECF8;
-  --warn:#9A5B12; --warn-bg:#FBF1DC; --tag-bg:#EEF1F5; --tag-ink:#4B5668; --flash:#FBF1DC;
-  --radius:10px; --font:"Sarabun",system-ui,sans-serif; --display:"Bai Jamjuree","Sarabun",system-ui,sans-serif;
-}
-:root[data-theme=dark]{
-  --bg:#0E1420; --card:#161E2D; --field:#121A27; --subtle:#1B2536; --ink:#E2E8F1; --muted:#95A1B4; --line:#283447; --dim:#55627A;
-  --accent:#86A9EC; --accent-strong:#3463B5; --accent-2:#1D2A44; --cover:#0A0F19; --cover-ink:#D6DEEC; --cover-mut:#75839C;
-  --saffron:#E6B04A; --saffron-bg:#3A2E15;
-  --good:#6CCF9B; --good-bg:#16302A; --bad:#EE8B8B; --bad-bg:#3A2025; --bad-line:#5A3238; --info:#A9ADF0; --info-bg:#24264A;
-  --warn:#E6B04A; --warn-bg:#3A2E15; --tag-bg:#222D40; --tag-ink:#B5C0D2; --flash:#3A2E15;
-}
+:root{ --bad:#B33A3A; --bad-bg:#F9E6E6; --bad-line:#EBC9C9;
+  --radius:10px; --font:"Sarabun",system-ui,sans-serif; --display:"Bai Jamjuree","Sarabun",system-ui,sans-serif}
+:root[data-theme=dark]{ --bad:#EE8B8B; --bad-bg:#3A2025; --bad-line:#5A3238}
 body{font-family:var(--font);font-size:15.5px;line-height:1.6;background:var(--bg)}
 .num,input[type=number],.mono{font-family:var(--font);font-variant-numeric:tabular-nums lining-nums}
 pre.mono,#json-box{font-family:ui-monospace,Menlo,Consolas,monospace}
-h1,h2,h3,.kpi .v,.tally .tv{font-family:var(--display)}
+h1,h2,.kpi .v,.tally .tv{font-family:var(--display)}
 
 /* layout */
 .shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
-.side{background:var(--cover);color:var(--cover-ink);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:20px 14px 14px;gap:14px;overflow-y:auto}
+.side{color:var(--cover-ink);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:20px 14px 14px;gap:14px;overflow-y:auto}
 .content{min-width:0}
 main{max-width:1320px;margin:0;padding:6px 28px 60px}
 .pagehead{padding:26px 28px 12px;max-width:1320px}
-.pagehead h1{margin:0;font-size:27px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+.pagehead h1{margin:0;font-size:27px;font-weight:600;letter-spacing:-.01em}
 .pagehead p{margin:4px 0 0;color:var(--muted);max-width:72ch}
 
 /* brand */
 .brand{display:flex;gap:11px;align-items:center;padding:0 6px}
-.brand .logo{width:38px;height:38px;border-radius:9px;background:var(--saffron);color:#1B2A47;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:22px;flex:none}
+.brand .logo{width:38px;height:38px;border-radius:9px;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:22px;flex:none}
 .brand .bt{display:flex;flex-direction:column;line-height:1.3}
-.brand .bt b{font-family:var(--display);font-size:15.5px;font-weight:600;color:#fff}
+.brand .bt b{font-family:var(--display);font-size:15.5px;font-weight:600}
 .brand .bt span{font-size:11.5px;color:var(--cover-mut)}
 
 /* nav */
@@ -265,7 +240,7 @@ nav#nav button.on i{color:var(--saffron)}
 nav#nav button:focus-visible{outline:2px solid var(--saffron);outline-offset:-2px}
 
 /* tally (the one bold element) */
-.tally{margin-top:auto;text-align:left;border:0;cursor:pointer;background:rgba(255,255,255,.05);border-radius:12px;padding:14px 14px 12px;color:var(--cover-ink);display:flex;flex-direction:column;gap:1px;font:inherit;border-top:3px solid var(--saffron)}
+.tally{margin-top:auto;text-align:left;cursor:pointer;border-radius:12px;padding:14px 14px 12px;color:var(--cover-ink);display:flex;flex-direction:column;gap:1px;font:inherit}
 .tally:hover{background:rgba(255,255,255,.09)}
 .tally .tl{font-size:12.5px;color:var(--cover-mut)}
 .tally .tv{font-size:15px;color:var(--cover-ink)}
@@ -315,13 +290,13 @@ td.r.num{font-size:14px}
 tfoot td{background:var(--subtle)}
 
 /* grouped rows */
-tr.grp td{background:var(--card);border-bottom:1px solid var(--line)}
+
 tr.grp.l1 td{background:var(--subtle);font-size:15.5px;padding:10px 8px}
 tr.grp.l1 .gh>b{font-family:var(--display);font-size:17px;font-weight:600}
 tr.grp.l2 .gh>b{font-weight:600}
 tr.grp.l3 .gh>b{font-weight:500}
 tr.grp:hover td{background:var(--accent-2)}
-tr.grp .gchips .tag{background:var(--tag-bg);border:0}
+
 tr.grp .gsum{color:var(--muted)}
 tr.grp .gsum b{color:var(--ink);font-weight:600}
 
@@ -350,11 +325,11 @@ tr.grp .gsum b{color:var(--ink);font-weight:600}
   .pagehead h1{font-size:22px}
   main{padding:4px 10px 40px}
 }
-@media (max-width:900px){ .mobfoot{display:flex !important} }
-.mobfoot{display:none;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:24px 0 0;padding-top:12px;border-top:1px solid var(--line)}
-.mobfoot .sync{background:var(--subtle);color:var(--muted)}
-.mobfoot .themebtn{background:var(--subtle)}
-.mobfoot .themebtn button{color:var(--ink)}
+
+
+
+
+
 @media (prefers-reduced-motion: reduce){ *{transition:none !important;animation:none !important} }
 
 @media (max-width:760px){
@@ -451,7 +426,7 @@ tr.grp .gsum b{color:var(--ink);font-weight:600}
   .mtheme button.on{background:var(--card) !important;opacity:1;box-shadow:0 1px 3px var(--shadow)}
   .cal{z-index:60}
   .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
-  .modal{z-index:70}
+  
 }
 @media (prefers-reduced-motion: reduce){ .qa,.msheet,.sheetbg{transition:none} }
 
@@ -484,21 +459,19 @@ tr.grp .gsum b{color:var(--ink);font-weight:600}
   .myear span b{font-size:13px;color:var(--saffron);font-family:var(--font)}
 }
 
-.robanner{display:none}
-.ro .robanner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 28px 0;padding:10px 14px;border-radius:10px;background:var(--saffron-bg);border-left:4px solid var(--saffron);color:var(--ink);font-size:14px}
-.ro .robanner span{color:var(--muted)}
-.ro .robanner .btn{margin-left:auto}
-.ro .qa,.ro #fab,.ro td.act,.ro .row:has([data-fxfill]),.ro #btn-sample,
-.ro #nav button[data-tab=data],.ro #nav button[data-tab=setup],.ro .msheet [data-go=data],.ro .msheet [data-go=setup],
-.ro-notax #nav button[data-tab=summary],.ro-notax .tally,.ro-notax #mtally,.ro-notax .mnav [data-mtab=summary],.ro-notax .msheet [data-go=summary]{display:none !important}
-.ro-notax .mnav{grid-template-columns:repeat(4,1fr)}
-.ro td input:disabled,.ro td select:disabled{color:var(--ink);opacity:1;-webkit-text-fill-color:var(--ink);background:transparent;border-color:transparent}
-.ro .dpick{display:none}
+
+
+
+
+
+
+
+
 .shstate{padding:10px 12px;border-radius:8px;background:var(--subtle);margin-bottom:10px;font-size:14px}
 .shstate.on{background:var(--good-bg)}
-.shsteps{margin:14px 0 0;padding-left:20px;color:var(--muted);font-size:13.5px}
-.shsteps li{margin:3px 0}
-@media (max-width:760px){ .ro .robanner{margin:10px 12px 0} }
+
+
+
 
 .cal{z-index:90 !important}
 .cvwrap{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:rgba(10,15,25,.45);padding:16px}
@@ -529,7 +502,7 @@ tr.grp .gsum b{color:var(--ink);font-weight:600}
 }
 #t-stocks td.sdel{width:54px;text-align:right}
 .sdelbtn{min-width:30px;min-height:28px;cursor:pointer}
-.ro .sdel{display:none}
+
 
 .cfbg{position:fixed;inset:0;z-index:300;background:rgba(10,15,25,.28)}
 .cfpop{z-index:301;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px var(--shadow);padding:16px 16px 14px;max-width:calc(100vw - 24px)}
@@ -539,20 +512,20 @@ tr.grp .gsum b{color:var(--ink);font-weight:600}
 .btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
 
 .saddbox{margin-top:10px;padding:12px 14px;border:1px dashed var(--accent);border-radius:10px;background:var(--card)}
-.saddbox .sah{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
-.saddbox .sah b{color:var(--accent);font-weight:600}
-.saddbox .sah span{font-size:12.5px;color:var(--muted)}
-.saddbox .sah a{color:var(--accent);text-decoration:underline;cursor:pointer}
-.saddbox .sag{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:flex-end}
-.saddbox .sag label.f{flex:1 1 120px;min-width:110px;font-size:12.5px}
-.saddbox .sag label.f .hint{font-size:11px;color:var(--muted);white-space:nowrap}
-.saddbox .sag .btn{height:36px;flex:none}
-.saddbox .saprev{font-size:13px;margin-top:6px;color:var(--muted)}
+
+
+
+
+
+
+
+
+
 .saddbox input.bad,.saddbox select.bad{border-color:var(--bad);outline:1px solid var(--bad)}
-@media (max-width:760px){ .saddbox .sag label.f{flex:1 1 44%} .saddbox .sag .btn{width:100%;height:44px} }
+
 
 .saddbox.simple{padding:10px 12px}
-.saddbox .sarow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.saddbox .sarow{display:flex;flex-wrap:wrap;gap:8px}
 .saddbox .saseg{flex:none;width:118px}
 .saddbox .saseg button{padding:7px 0}
 .saddbox .saseg button.on[data-satype=BUY]{background:var(--good-bg);color:var(--good);font-weight:600}
@@ -605,8 +578,8 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .saddbox .sarow > .saseg,.saddbox .sarow > .btn{margin-top:0}
 
 /* ===================== DASHBOARD ===================== */
-:root{--c1:#2856A6;--c2:#B07A12}
-:root[data-theme=dark]{--c1:#6C93DE;--c2:#B8862C}
+
+
 .dk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:16px}
 .dtile{display:flex;flex-direction:column;gap:2px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font:inherit;color:var(--ink);min-width:0}
 .dtile .l{font-size:12.5px;color:var(--muted)}
@@ -729,23 +702,23 @@ tr.grp.l2:hover .gh,tr.grp.l3:hover .gh{background:var(--accent-2)}
 #t-stocks tr.det td.sed-on,#t-stocks tr.det span.sed-on{box-shadow:none;background:transparent}
 #t-stocks .sedin{border:1px solid var(--accent) !important;background:var(--field) !important;box-shadow:0 0 0 2px var(--accent-2);border-radius:6px;padding:3px 6px;font-size:13.5px;text-align:right}
 #t-stocks select.sedin{text-align:left}
-.ro #t-stocks tr.det [data-ed]{cursor:default}.ro #t-stocks tr.det [data-ed]:hover{box-shadow:none;background:transparent}
 
-.gmode{display:flex;flex-direction:column;gap:8px;margin-top:6px}
-.gmode .chk{padding:10px 12px;border:1px solid var(--line);border-radius:10px}
-.gmode .chk:has(input:checked){border-color:var(--accent);background:var(--accent-2)}
-#gold-form .qg{grid-template-columns:1.2fr 1fr 1.3fr 1fr 1.1fr 1fr 1.4fr auto}
-#gold-form #g-seg button.on[data-gv=BUY]{background:var(--good-bg);color:var(--good);font-weight:600}
-#gold-form #g-seg button.on[data-gv=SELL]{background:var(--bad-bg);color:var(--bad);font-weight:600}
-#gold-form .hint a{color:var(--accent);text-decoration:underline;cursor:pointer}
-#gold-form div.f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
-#t-goldy tr.hlrow td{background:var(--saffron-bg)}
-@media (max-width:1100px){ #gold-form .qg{grid-template-columns:repeat(4,1fr)} }
-@media (max-width:760px){ #gold-form{position:static !important;transform:none !important;display:block !important;box-shadow:none;border:1px solid var(--line);border-radius:12px;max-height:none} #gold-form .qg{grid-template-columns:1fr 1fr} #gold-form .btn{grid-column:1/-1} }
 
-#t-gold th:nth-child(1){width:14%}#t-gold th:nth-child(2){width:8%}#t-gold th:nth-child(3){width:14%}
-#t-gold th:nth-child(4){width:9%}#t-gold th:nth-child(5){width:10%}#t-gold th:nth-child(6){width:8%}
-#t-gold th:nth-child(7){width:11%}#t-gold th:nth-child(8){width:10%}#t-gold th:nth-child(10){width:44px}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 .qbtns{display:flex;gap:8px;align-items:center;flex-wrap:nowrap}
 .qbtns .btn.ghost{height:36px;margin-bottom:19px;white-space:nowrap}
@@ -754,23 +727,23 @@ tr.grp.l2:hover .gh,tr.grp.l3:hover .gh{background:var(--accent-2)}
 @media (max-width:760px){ .qbtns{grid-column:1/-1;flex-direction:column-reverse;align-items:stretch} .qbtns .btn{width:100%;margin:0 !important} .qbtns .btn.ghost{height:44px} .saddbox .saclr{width:100%;height:40px} }
 
 .qa .qh{align-items:center}
-.qa .qh .qclr-h{margin-left:auto;margin-right:8px;padding:3px 10px}
-.qa .qh .qclr-h + span{margin-left:0}
-.qbtns .btn.ghost{display:none}
-@media (max-width:760px){ .qa .qh .qclr-h{display:none} .qbtns .btn.ghost{display:block} }
-#gold-form .qh .qclr-h{display:inline-block}
-@media (max-width:760px){ #gold-form .qh .qclr-h{display:none} }
+
+
+
+@media (max-width:760px){  .qbtns .btn.ghost{display:block} }
+
+
 
 /* clear button sits right after the add button (all screen sizes) */
-.qa .qh .qclr-h,#gold-form .qh .qclr-h{display:none !important}
+
 .qbtns .btn.ghost{display:block !important}
 .qbtns .btn{padding:7px 12px}
 #qa-trades .qg{grid-template-columns:1.3fr 1.35fr 1fr .85fr .85fr .75fr .75fr .95fr auto}
 #qa-divs .qg{grid-template-columns:1.2fr .9fr 1.3fr 1fr 1fr .75fr 1.05fr auto}
-#gold-form .qg{grid-template-columns:1.15fr 1fr 1.25fr 1fr 1.05fr .9fr 1.2fr auto}
-@media (max-width:1100px){ #qa-trades .qg,#qa-divs .qg,#gold-form .qg{grid-template-columns:repeat(4,1fr)} .qbtns{grid-column:span 2} }
-@media (max-width:760px){ #qa-trades .qg,#qa-divs .qg,#qa-remits .qg,#gold-form .qg{grid-template-columns:1fr 1fr} .qbtns{flex-direction:column;grid-column:1/-1} }
-.ro #dup-card{display:none}
+
+@media (max-width:1100px){ #qa-trades .qg,#qa-divs .qg{grid-template-columns:repeat(4,1fr)} .qbtns{grid-column:span 2} }
+@media (max-width:760px){ #qa-trades .qg,#qa-divs .qg,#qa-remits .qg{grid-template-columns:1fr 1fr} .qbtns{flex-direction:column;grid-column:1/-1} }
+
 
 .authbg{position:fixed;inset:0;z-index:400;background:rgba(10,15,25,.55);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
 .authbg.hide{display:none}
@@ -811,8 +784,7 @@ tr.grp.l2:hover .gh,tr.grp.l3:hover .gh{background:var(--accent-2)}
   --saffron:#C9A227; --saffron-bg:#FBF3D4; --gold-hi:#F3D97A; --gold-lo:#9C7A12;
   --good:#1D7A4C; --good-bg:#E3F2EA; --info:#2F56B8; --info-bg:#E6EDFA;
   --warn:#8E5A0C; --warn-bg:#FBF1D2; --tag-bg:#F1ECDC; --tag-ink:#574F3C; --flash:#FBF1C7;
-  --shadow:rgba(16,28,58,.20); --c1:#1B4DA3; --c2:#A67C0E;
-}
+  --shadow:rgba(16,28,58,.20); --c1:#1B4DA3; --c2:#A67C0E}
 :root[data-theme=dark]{
   --bg:#060E22; --card:#0E1A37; --field:#0A1531; --subtle:#132246; --ink:#EEE7D2; --muted:#A5B0CB; --line:#233660; --dim:#5A6B92;
   --accent:#8DB4FF; --accent-strong:#2F63C8; --accent-2:#152852;
@@ -820,8 +792,7 @@ tr.grp.l2:hover .gh,tr.grp.l3:hover .gh{background:var(--accent-2)}
   --saffron:#E8C25A; --saffron-bg:#3A3114; --gold-hi:#F6E08A; --gold-lo:#B8921A;
   --good:#6CCF9B; --good-bg:#14322B; --info:#A9BDF5; --info-bg:#1B2A55;
   --warn:#E8C25A; --warn-bg:#3A3114; --tag-bg:#172648; --tag-ink:#B9C4DD; --flash:#3A3114;
-  --shadow:rgba(0,0,0,.55); --c1:#7BA5F5; --c2:#D6B14A;
-}
+  --shadow:rgba(0,0,0,.55); --c1:#7BA5F5; --c2:#D6B14A}
 .side{background:linear-gradient(185deg,#12306B 0%,#0B1D47 45%,#071331 100%);border-right:1px solid rgba(232,194,90,.35)}
 :root[data-theme=dark] .side{background:linear-gradient(185deg,#0C1D44 0%,#06112B 50%,#030A1B 100%)}
 .brand .logo{background:linear-gradient(135deg,var(--gold-hi),var(--saffron) 55%,var(--gold-lo));color:#0B1D47;box-shadow:0 2px 10px rgba(201,162,39,.45),inset 0 1px 0 rgba(255,255,255,.5)}
@@ -880,7 +851,6 @@ tr.grp.l2:hover .gh,tr.grp.l3:hover .gh{background:var(--accent-2)}
   </div>
 </aside>
 <div class="content">
-<div class="robanner" id="robanner"></div>
 <div class="mtop"><b id="mtitle"></b><button type="button" class="mcv" data-cv aria-label="แปลงสกุลเงิน">$⇆฿</button><button type="button" id="mtally"></button></div>
 <div class="pagehead" id="pagehead"><h1></h1><p></p><div class="userbar ubtop"></div></div>
 <main>
@@ -935,7 +905,7 @@ tr.grp.l2:hover .gh,tr.grp.l3:hover .gh{background:var(--accent-2)}
 <section id="tab-trades" class="hide">
   <div class="card">
     <h2>รายการซื้อขายหุ้น / ETF ต่างประเทศ</h2>
-    <p class="sub">อัตราแลกเปลี่ยน (บาทต่อ 1 หน่วย) <b>เติมอัตโนมัติตามวันที่และสกุลเงิน</b> — แก้เองได้ทุกช่อง · ค่าธรรมเนียมใส่เป็นสกุลเงินต่างประเทศ</p><div class="note" id="fx-note-t"></div><div id="dup-banner"></div>
+    <p class="sub">อัตราแลกเปลี่ยน (บาทต่อ 1 หน่วย) <b>เติมอัตโนมัติตามวันที่และสกุลเงิน</b> — แก้เองได้ทุกช่อง · ค่าธรรมเนียมใส่เป็นสกุลเงินต่างประเทศ</p><div class="note" id="fx-note-t"></div>
     <div class="qa" id="qa-trades"></div>
     <div class="row grpctl deskonly" id="grpctl"><label class="f" style="flex-direction:row;align-items:center;gap:8px;margin-right:auto;color:var(--ink)">จัดกลุ่ม<select id="grp-mode" style="width:auto"><option value="year">ปี › เดือน › วันที่</option><option value="month">เดือน › วันที่</option><option value="day">วันที่</option><option value="none">ไม่จัดกลุ่ม</option></select><span class="muted" style="font-size:12.5px">คลิกที่แถวกลุ่มเพื่อเปิด/ปิด</span></label><button class="btn sm ghost" data-grp="open">ขยายทั้งหมด</button><button class="btn sm ghost" data-grp="close">ยุบทั้งหมด</button></div>
     <div class="tablewrap deskonly"><table id="t-trades"></table></div>
@@ -953,35 +923,6 @@ tr.grp.l2:hover .gh,tr.grp.l3:hover .gh{background:var(--accent-2)}
   <div class="card">
     <h2>หุ้นคงเหลือ</h2>
     <div class="tablewrap"><table id="t-holdings"></table></div>
-  </div>
-</section>
-
-<!-- GOLD -->
-<section id="tab-gold" class="hide">
-  <div class="card">
-    <h2>ลักษณะการซื้อขายทอง</h2>
-    <p class="sub">ทองคำเป็นสังหาริมทรัพย์ ภาษีขึ้นกับว่าซื้อมาเพื่อค้าหรือหากำไร หรือซื้อเก็บสะสมไว้ ใช้ทั้งปี ไม่ใช่รายรายการ</p>
-    <div class="gmode">
-      <label class="chk"><input type="radio" name="goldmode" value="trade"> <span><b>ซื้อขายเพื่อเก็งกำไร</b> — เช่น ซื้อขายบ่อย ออมทอง/เทรดทองออนไลน์เพื่อทำกำไรจากส่วนต่าง → กำไรเป็นเงินได้ตามมาตรา 40(8) ต้องนำไปรวมคำนวณภาษี</span></label>
-      <label class="chk"><input type="radio" name="goldmode" value="hold"> <span><b>ซื้อเก็บสะสมไว้ ไม่ได้มุ่งค้าหรือหากำไร</b> — เช่น ทองที่เก็บไว้นานแล้วนำออกมาขาย → ได้รับยกเว้นตามมาตรา 42(9)</span></label>
-    </div>
-    <p class="sub" style="margin-top:10px">กฎหมายไม่ได้กำหนดเกณฑ์ชัดเจนว่าแบบไหนคือ “มุ่งหากำไร” สรรพากรพิจารณาจากพฤติการณ์ เช่น ความถี่ในการซื้อขายและระยะเวลาที่ถือ · ทองที่ซื้อขายผ่านโบรกเกอร์ต่างประเทศ (เช่น ETF ทองคำ) ให้บันทึกในแท็บซื้อขายหุ้นแทน</p>
-  </div>
-  <div id="gold-warn"></div>
-  <div class="kpis" id="gold-kpis" style="margin-bottom:16px"></div>
-  <div class="card">
-    <h2>รายการซื้อขายทอง</h2>
-    <div class="qa" id="gold-form" data-t="gold"></div>
-    <div class="tablewrap"><table id="t-gold"></table></div>
-  </div>
-  <div class="card">
-    <h2>สรุปกำไรจากการขายทอง รายปี</h2>
-    <p class="sub">เงินได้จากทองในไทยนับในปีที่ขาย · กำไรสุทธิ = เงินที่ได้จากการขาย − ต้นทุน (รวมค่ากำเหน็จตอนซื้อ) โดยหักกลบขาดทุนภายในปีเดียวกัน</p>
-    <div class="tablewrap"><table id="t-goldy"></table></div>
-  </div>
-  <div class="card">
-    <h2>ทองคงเหลือ</h2>
-    <div class="tablewrap"><table id="t-goldh"></table></div>
   </div>
 </section>
 
@@ -1062,13 +1003,6 @@ tr.grp.l2:hover .gh,tr.grp.l3:hover .gh{background:var(--accent-2)}
 
 <!-- DATA -->
 <section id="tab-data" class="hide">
-  <div class="card hide" id="dup-card">
-    <h2>ตรวจหารายการซ้ำ</h2>
-    <p class="sub">หารายการที่ซ้ำกันทุกประการ (วันที่ ประเภท หุ้น จำนวน ราคา ค่าธรรมเนียม สกุลเงิน และอัตราแลกเปลี่ยนตรงกันทั้งหมด) เช่น เกิดจากนำเข้า CSV ซ้ำ หรือกดเพิ่มสองครั้ง</p>
-    <div id="dup-list"></div>
-    <h3 style="margin-top:18px">รายการที่อาจซ้ำ (คล้ายกัน)</h3>
-    <div id="near-list"></div>
-  </div>
   <div class="card">
     <h2>นำเข้าไฟล์ CSV</h2>
     <p class="sub">หัวคอลัมน์ต้องตรงตามรูปแบบด้านล่าง (ภาษาอังกฤษ) วันที่ใช้รูปแบบ YYYY-MM-DD (ค.ศ.)</p>
@@ -1208,7 +1142,7 @@ function parseDate(str){
   str = String(str||'').trim(); if(!str) return '';
   let y, m, d, k;
   if((k = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))) { y=+k[1]; m=+k[2]; d=+k[3]; }
-  else if((k = str.match(/^(\d{1,2})[\/\-. ](\d{1,2})[\/\-. ](\d{2}|\d{4})$/))) { d=+k[1]; m=+k[2]; y=+k[3]; }
+  else if((k = str.match(/^(\d{1,2})[/\-. ](\d{1,2})[/\-. ](\d{2}|\d{4})$/))) { d=+k[1]; m=+k[2]; y=+k[3]; }
   else if((k = str.match(/^(\d{2})(\d{2})(\d{4})$/))) { d=+k[1]; m=+k[2]; y=+k[3]; }
   else return '';
   if(y < 100) y += (y > 50 ? 2500 : 2000);   // 2-digit: 69 → 2569 (พ.ศ.), 25 → 2025
@@ -1252,20 +1186,20 @@ function autoFx(rec){
 
 function defaults(){
   return { customFx:{}, settings:{ taxYear:new Date().getFullYear(), resident:true, costMethod:'FIFO', netLosses:false,
-    alloc:'income_first', draftExempt:false, autoFx:true, yearFmt:'CE', theme:'auto', goldMode:'trade', principal:0, salary:0, salaryWht:0, otherInc:0, otherExp:0, allow:0, otherWht:0 },
-    trades:[], divs:[], remits:[], gold:[] };
+    alloc:'income_first', draftExempt:false, autoFx:true, yearFmt:'CE', theme:'auto', principal:0, salary:0, salaryWht:0, otherInc:0, otherExp:0, allow:0, otherWht:0 },
+    trades:[], divs:[], remits:[] };
 }
 function load(){ try{ const s = JSON.parse(localStorage.getItem(LS)); if(s && s.settings) return Object.assign(defaults(), s, {settings:Object.assign(defaults().settings, s.settings)}); }catch(e){} return null; }
 /* ---- local version history (safety net before anything replaces the data) ---- */
 const HKEY = LS + '-history';
-const hasData = st => !!st && ((st.trades||[]).length + (st.divs||[]).length + (st.remits||[]).length + (st.gold||[]).length) > 0;
+const hasData = st => !!st && ((st.trades||[]).length + (st.divs||[]).length + (st.remits||[]).length) > 0;
 function histLoad(){ try{ return JSON.parse(localStorage.getItem(HKEY) || '[]'); }catch(_){ return []; } }
 function histPush(reason, st){
   st = st || S; if(!hasData(st)) return;
   const json = JSON.stringify({settings:st.settings, qaLast:st.qaLast, trades:st.trades, divs:st.divs, remits:st.remits, customFx:st.customFx||{}});
   let h = histLoad();
   if(h.length && h[0].json === json) return;
-  h.unshift({t:Date.now(), reason, n:{trades:(st.trades||[]).length, divs:(st.divs||[]).length, remits:(st.remits||[]).length, gold:(st.gold||[]).length}, json});
+  h.unshift({t:Date.now(), reason, n:{trades:(st.trades||[]).length, divs:(st.divs||[]).length, remits:(st.remits||[]).length}, json});
   h = h.slice(0, 15);
   for(;;){ try{ localStorage.setItem(HKEY, JSON.stringify(h)); break; }catch(_){ if(h.length <= 1) break; h.pop(); } }
 }
@@ -1277,7 +1211,7 @@ function histRestore(i){
   save(); render(); toast('กู้คืนข้อมูลแล้ว');
 }
 /* ---- record-level change tracking (for merging edits made on different devices) ---- */
-const TBLS = ['trades','divs','remits','gold'];
+const TBLS = ['trades','divs','remits'];
 let LAST_SIG = {};
 const recSig = r => { const o = Object.assign({}, r); delete o._m; return JSON.stringify(o); };
 function sigReset(){ LAST_SIG = {}; for(const t of TBLS) for(const r of (S[t]||[])) if(r && r.id) LAST_SIG[t+':'+r.id] = recSig(r); }
@@ -1310,8 +1244,22 @@ function mergeStates(a, b){   // a = this device, b = account copy
   out.deleted = del; out._u = Math.max(a._u||0, b._u||0);
   return out;
 }
-const dataSig = st => JSON.stringify([st.trades, st.divs, st.remits, st.deleted||{}, st.settings, st.customFx||{}]);
-function save(){ if(typeof READONLY!=='undefined' && READONLY) return; stampChanges(); S._u = Date.now(); try{ localStorage.setItem(LS, JSON.stringify(S)); }catch(e){} if(typeof cloudSchedule==='function') cloudSchedule(); }
+let QUOTA_WARNED = false;
+function persist(){
+  const json = JSON.stringify(S);
+  for(;;){
+    try{ localStorage.setItem(LS, json); return true; }catch(_){
+      const h = histLoad();
+      if(h.length <= 1){ try{ localStorage.removeItem(HKEY); localStorage.setItem(LS, json); return true; }catch(__){ return false; } }
+      h.pop(); try{ localStorage.setItem(HKEY, JSON.stringify(h)); }catch(__){ try{ localStorage.removeItem(HKEY); }catch(___){} }
+    }
+  }
+}
+function save(){
+  stampChanges(); S._u = Date.now();
+  if(!persist() && !QUOTA_WARNED){ QUOTA_WARNED = true; toast('พื้นที่เก็บข้อมูลในเครื่องเต็ม — ข้อมูลจะถูกบันทึกในฐานข้อมูลเมื่อเข้าสู่ระบบและออนไลน์'); }
+  cloudSchedule();
+}
 let S = load() || defaults();
 try{ sigReset(); }catch(_){}   // must run before anything saves, or every record gets re-stamped as 'just edited' on each open
 try{ const _h = JSON.parse(localStorage.getItem(LS + '-history') || '[]'); if(((S.trades||[]).length+(S.divs||[]).length+(S.remits||[]).length) && (!_h.length || Date.now() - _h[0].t > 864e5)) setTimeout(()=>histPush('สำรองอัตโนมัติรายวัน'), 0); }catch(_){}
@@ -1325,7 +1273,7 @@ document.addEventListener('click', e=>{ const b = e.target.closest && e.target.c
 function confirmBox(msg, onYes, opts){
   opts = opts || {};
   const root = document.getElementById('modal-root');
-  const danger = /^ลบ|หยุดแชร์/.test(msg);
+  const danger = /^ลบ/.test(msg);
   root.innerHTML = `<div class="cfbg"></div><div class="cfpop" role="alertdialog" aria-modal="true"><p>${esc(msg)}</p><div class="cfrow"><button type="button" class="btn ghost" id="m-no">ยกเลิก</button><button type="button" class="btn ${danger?'danger':''}" id="m-yes">${danger?'ยืนยันการลบ':'ยืนยัน'}</button></div></div>`;
   const pop = root.querySelector('.cfpop');
   const close = () => { root.innerHTML = ''; document.removeEventListener('keydown', onKey, true); };
@@ -1486,12 +1434,11 @@ function taxCalc(C){
   const foreign = gainT + divT + declT;
   const salary = n(st.salary), salExp = Math.min(salary*0.5, 100000), other = n(st.otherInc), otherExp = Math.min(n(st.otherExp), other);
   const allow = n(st.allow), personal = 60000;
-  const GD = {count:0, proceeds:0, cost:0, net:0, taxable:0, gross:0, trade:false}, goldT = 0;  // gold module removed
-  const base = salary - salExp + other - otherExp + goldT - personal - allow;
+  const base = salary - salExp + other - otherExp - personal - allow;
   const netWith = Math.max(0, base + foreign), netWithout = Math.max(0, base);
   const pW = prog(netWith), pWo = prog(netWithout);
   const minTax = nonSal => nonSal >= 120000 ? nonSal*0.005 : 0;
-  const altW = minTax(other + foreign + GD.gross), altWo = minTax(other + GD.gross);
+  const altW = minTax(other + foreign), altWo = minTax(other);
   const altApplies = altW > 5000 && altW > pW.tax;
   const taxW = altApplies ? altW : pW.tax;
   const taxWo = (altWo > 5000 && altWo > pWo.tax) ? altWo : pWo.tax;
@@ -1500,7 +1447,7 @@ function taxCalc(C){
   const credit = Math.min(ftcAvail, ftcLimit, taxW);
   const taxAfter = taxW - credit;
   const wht = n(st.salaryWht) + n(st.otherWht);
-  return {Y, goldT, GD, gainT, divT, declT, foreign, ftcAvail, ftcLimit, credit, exemptT, remitted, salary, salExp, other, otherExp, allow, personal,
+  return {Y, gainT, divT, declT, foreign, ftcAvail, ftcLimit, credit, exemptT, remitted, salary, salExp, other, otherExp, allow, personal,
     netWith, netWithout, pW, pWo, altW, altApplies, taxW, taxWo, attributable, taxAfter, wht, payable:taxAfter - wht};
 }
 
@@ -1697,7 +1644,6 @@ function renderSummary(C){
     ${L('เงินเดือน/ค่าจ้าง', fmt(T.salary), fmt(T.salary))}
     ${L('หัก ค่าใช้จ่ายเงินเดือน (50% ไม่เกิน 100,000)', '−'+fmt(T.salExp), '−'+fmt(T.salExp))}
     ${L('เงินได้อื่นในไทย หักค่าใช้จ่าย', fmt(T.other - T.otherExp), fmt(T.other - T.otherExp))}
-    ${T.GD.count ? L(T.GD.trade ? 'กำไรจากการขายทองคำ 40(8) (หักต้นทุนแล้ว)' : 'กำไรจากการขายทองคำ — ยกเว้นตาม 42(9)', fmt(T.goldT), fmt(T.goldT)) : ''}
     ${L('กำไรจากการขายหุ้นต่างประเทศ 40(4)(ช)', fmt(T.gainT), '0.00')}
     ${L('เงินปันผลต่างประเทศ (ก่อนหักภาษี) 40(4)(ข)', fmt(T.divT), '0.00')}
     ${T.declT?L('เงินได้ต่างประเทศอื่นที่ระบุเอง', fmt(T.declT), '0.00'):''}
@@ -1720,7 +1666,6 @@ function renderSummary(C){
       <tr><td>เงินได้ 40(4) — เงินปันผลจากต่างประเทศ (ยอดก่อนหักภาษี)</td><td class="r num">${fmt(T.divT)}</td></tr>
       <tr><td>เงินได้ 40(4) — ผลประโยชน์จากการโอนหุ้นต่างประเทศ</td><td class="r num">${fmt(T.gainT + T.declT)}</td></tr>
       <tr><td>เครดิตภาษีที่ชำระในต่างประเทศ (ตามอนุสัญญาภาษีซ้อน)</td><td class="r num">${fmt(T.credit)}</td></tr>
-      ${T.GD.count && T.GD.trade ? `<tr><td>เงินได้ 40(8) — การขายทองคำ (ยอดขาย ${fmt(T.GD.proceeds)} · ต้นทุน ${fmt(T.GD.cost)})</td><td class="r num">${fmt(T.goldT)}</td></tr>` : ''}
       <tr><td>ภาษีหัก ณ ที่จ่ายในไทย</td><td class="r num">${fmt(T.wht)}</td></tr>
     </tbody></table></div>
     <p class="sub" style="margin-top:10px">เอกสารที่ควรเก็บ: Statement จากโบรกเกอร์ (รายการซื้อขาย/ปันผล), แบบ 1042-S หรือหลักฐานภาษีหัก ณ ที่จ่ายในต่างประเทศ, หลักฐานการโอนเงินเข้าไทย, หลักฐานแยกเงินต้น/เงินได้ก่อนปี 2567 · เงินได้ 40(4) หักค่าใช้จ่ายไม่ได้</p>`;
@@ -1737,7 +1682,7 @@ function renderHist(){
   el.querySelectorAll('[data-hist]').forEach(b=>b.onclick = ()=>{ const e = h[+b.dataset.hist]; confirmBox(`กู้คืนข้อมูลรุ่นนี้? (ซื้อขาย ${e.n.trades} · ปันผล ${e.n.divs} · โอนเข้า ${e.n.remits} รายการ) ข้อมูลปัจจุบันจะถูกเก็บไว้ในประวัติก่อน`, ()=>histRestore(+b.dataset.hist)); });
   el.querySelectorAll('[data-hdiff]').forEach(b=>b.onclick = ()=>renderHistDiff(h[+b.dataset.hdiff]));
 }
-const tsTxt = m => { if(!m) return '-'; const d = new Date(m), p = x=>String(x).padStart(2,'0'); return `${fmtDate(`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`)} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+const tsTxt = m => { if(!m) return '-'; const d = new Date(m), p = x=>String(x).padStart(2,'0'); return `${fmtDate(localISO(d))} ${p(d.getHours())}:${p(d.getMinutes())}`; };
 const DF_FLD = {date:'วันที่',type:'ประเภท',symbol:'หุ้น',qty:'จำนวน',price:'ราคา',fee:'ค่าธรรมเนียม',ccy:'สกุลเงิน',fx:'อัตรา',gross:'ปันผล',wht:'ภาษีหัก',country:'ประเทศ',dir:'ทิศทาง',amount:'จำนวนเงิน',income:'เงินได้',note:'หมายเหตุ',rfrom:'อัตราส่วนจาก',rto:'อัตราส่วนเป็น'};
 const DF_SET = {taxYear:'ปีภาษี',resident:'ผู้มีถิ่นที่อยู่',costMethod:'วิธีคิดต้นทุน',netLosses:'หักกลบขาดทุน',alloc:'วิธีแบ่งเงินที่นำเข้า',draftExempt:'ยกเว้นตามร่างกฎหมาย',principal:'เงินต้นก่อนปี 67',salary:'เงินเดือน',salaryWht:'ภาษีหักเงินเดือน',otherInc:'เงินได้อื่น',otherExp:'ค่าใช้จ่ายอื่น',allow:'ค่าลดหย่อน',otherWht:'ภาษีหักอื่น'};
 const DF_T = {trades:'ซื้อขาย', divs:'ปันผล', remits:'โอนเงิน'};
@@ -1796,7 +1741,7 @@ function fxNote(){
   return FX ? `อัตราอัตโนมัติมาจาก <b>Federal Reserve H.10</b> (อัตรากลางวันทำการ นิวยอร์ก) ช่วง ${fmtDate(FX.start)} – ${fmtDate(FX.end)} · วันหยุดใช้อัตราวันทำการก่อนหน้า · สรรพากรมักใช้ <b>อัตราอ้างอิงของ ธปท.</b> ซึ่งอาจต่างเล็กน้อย (ราว 0.1–0.5%) — นำเข้าอัตรา ธปท. ได้ที่แท็บ “ข้อมูล / นำเข้า”${nCustom?` · ใช้อัตราที่นำเข้าเอง ${nCustom} รายการก่อน`:''}` : 'โหลดตารางอัตราแลกเปลี่ยนไม่สำเร็จ';
 }
 function labelTables(){
-  ['t-trades','t-divs','t-remits','t-gold'].forEach(id=>{
+  ['t-trades','t-divs','t-remits'].forEach(id=>{
     const t = document.getElementById(id); if(!t) return; t.classList.add('edit');
     const heads = [...t.querySelectorAll('thead th')].map(th=>(th.childNodes[0] ? th.childNodes[0].textContent : th.textContent).trim());
     t.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>{ if(heads[i] && !td.hasAttribute('data-label')) td.setAttribute('data-label', heads[i]); }));
@@ -1819,7 +1764,6 @@ const PAGES = {
   setup:['ตั้งค่า','เลือกปีภาษี ยืนยันสถานะผู้อยู่ในประเทศไทย และกรอกเงินได้อื่นในไทยเพื่อคิดอัตราภาษีขั้นบันได'],
   trades:['ซื้อขายหุ้น','บันทึกการซื้อ ขาย และแตก/รวมหุ้น แอปแปลงเป็นบาทและคำนวณต้นทุนกับกำไรให้'],
   divs:['เงินปันผล','บันทึกปันผลก่อนหักภาษีและภาษีที่ถูกหักในต่างประเทศ'],
-  gold:['ทองคำ','บันทึกการซื้อขายทองในไทย แอปคำนวณกำไรและนำไปรวมคำนวณภาษีตามมาตรา 40(8) เมื่อเป็นการซื้อขายเพื่อเก็งกำไร'],
   remits:['โอนเงินเข้า-ออก','บันทึกเงินที่โอนออกไปลงทุน (เงินต้น) และเงินที่โอนกลับเข้าไทย ภาษีคิดจากส่วนที่เป็นกำไรหรือปันผลในยอดที่โอนเข้า'],
   stocks:['สรุปรายหุ้น','ต้นทุน กำไร/ขาดทุน และเงินปันผลของหุ้นแต่ละตัว'],
   summary:['สรุปภาษี','ภาษีที่ต้องชำระหรือขอคืน และตัวเลขสำหรับกรอก ภ.ง.ด.90'],
@@ -1832,7 +1776,7 @@ function renderChrome(C){
   const T = taxCalc(C), refund = T.payable < 0;
   document.getElementById('mtitle').textContent = pg[0];
   document.getElementById('mtally').innerHTML = `<span>ภาษี ${be(T.Y)}</span><b>${fmt(Math.abs(T.payable),0)}</b><em class="${refund?'rf':''}">${refund?'ขอคืน':'ชำระ'}</em>`;
-  const mk = ['setup','stocks','data','rules','summary','gold'].includes(TAB) ? 'more' : TAB;
+  const mk = ['setup','stocks','data','rules','summary'].includes(TAB) ? 'more' : TAB;
   document.querySelectorAll('#mnav [data-mtab]').forEach(b=>b.classList.toggle('on', b.dataset.mtab===mk));
   document.getElementById('fab').style.display = ['trades','divs','remits'].includes(TAB) ? '' : 'none';
   document.getElementById('tally').innerHTML = `<span class="tl">ภาษีปี ${be(T.Y)}</span>
@@ -1840,26 +1784,17 @@ function renderChrome(C){
     <span class="ts ${refund?'rf':''}">${refund?'ขอคืนได้':T.payable>0?'ต้องชำระเพิ่ม':'ไม่มีภาษีต้องชำระเพิ่ม'}</span>
     <span class="tf">เงินได้ต่างประเทศที่นำเข้า ${fmt(T.foreign,0)} บาท</span>`;
 }
-function purgeGold(){
-  if(typeof READONLY!=='undefined' && READONLY) return false;
+/* drop fields that belonged to features that no longer exist (gold trading, link sharing) — cheap, runs on every render */
+function stripLegacy(){
   let changed = false;
-  if(S.gold && S.gold.length){
-    const now = Date.now(); S.deleted = S.deleted || {};
-    for(const g of S.gold) if(g && g.id) S.deleted[g.id] = now;
-    S.gold = []; changed = true;
-  }
-  if(S.settings && 'goldMode' in S.settings){ delete S.settings.goldMode; changed = true; }
-  if(S.qaLast && ('gdate' in S.qaLast || 'gproduct' in S.qaLast)){ delete S.qaLast.gdate; delete S.qaLast.gproduct; changed = true; }
-  try{
-    const h = JSON.parse(localStorage.getItem(LS + '-history') || '[]'); let hc = false;
-    for(const e of h){ const o = JSON.parse(e.json); if(o.gold && o.gold.length){ o.gold = []; e.json = JSON.stringify(o); hc = true; } if(e.n && e.n.gold){ e.n.gold = 0; hc = true; } }
-    if(hc) localStorage.setItem(LS + '-history', JSON.stringify(h));
-  }catch(_){}
+  if('gold' in S){ delete S.gold; changed = true; }
+  if(S.settings) for(const k of ['goldMode','shareOn','shareTax','shareAuto']) if(k in S.settings){ delete S.settings[k]; changed = true; }
+  if(S.qaLast) for(const k of ['gdate','gproduct']) if(k in S.qaLast){ delete S.qaLast[k]; changed = true; }
   return changed;
 }
 function ensureIds(){
-  let fixed = purgeGold();
-  for(const t of ['trades','divs','remits','gold']){
+  let fixed = stripLegacy();
+  for(const t of ['trades','divs','remits']){
     if(!S[t]) S[t] = [];
     const seen = new Set();
     for(const r of (S[t]||[])){
@@ -1867,7 +1802,7 @@ function ensureIds(){
       seen.add(r.id);
     }
   }
-  if(fixed && !READONLY) save();
+  if(fixed) save();
 }
 function render(){
   ensureIds();
@@ -1878,7 +1813,6 @@ function render(){
     if(LAST_ADDED){ const r = document.querySelector(`tr[data-id="${LAST_ADDED}"]`); if(r) r.classList.add('flash'); LAST_ADDED = null; }
     if(QA_REFOCUS){ const el = q(QA_REFOCUS[0], QA_REFOCUS[1]); QA_REFOCUS = null; if(el){ el.scrollIntoView({block:'nearest'}); focusEl(el); } }
     qaRefresh(TAB);
-    lockReadOnly();
   }, 0);
   ['fx-note-t','fx-note-d'].forEach(id=>{ const el = document.getElementById(id); if(el) el.innerHTML = fxNote(); });
   renderSettings(C);
@@ -1889,7 +1823,7 @@ function render(){
   if(TAB==='divs') renderDivs(C);
   if(TAB==='remits') renderRemits(C);
   if(TAB==='summary') renderSummary(C);
-  if(TAB==='data'){ renderData(); renderShareCard(); renderHist(); }
+  if(TAB==='data'){ renderData(); renderHist(); }
 }
 
 /* ================= EVENTS ================= */
@@ -1898,7 +1832,7 @@ document.getElementById('nav').addEventListener('click', e=>{
   TAB = b.dataset.tab;
   document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on', x===b));
   document.querySelectorAll('main > section').forEach(s=>s.classList.toggle('hide', s.id !== 'tab-'+TAB));
-  if(!READONLY){ try{ history.replaceState(null,'','#'+TAB); }catch(_){} }
+  try{ history.replaceState(null,'','#'+TAB); }catch(_){}
   render(); window.scrollTo(0,0);
 });
 // settings
@@ -1932,7 +1866,7 @@ document.querySelector('main').addEventListener('change', e=>{
 document.querySelector('main').addEventListener('click', e=>{
   const add = e.target.closest('[data-add]');
   if(add){
-    const t = add.dataset.add, today = new Date().toISOString().slice(0,10);
+    const t = add.dataset.add, today = localISO();
     const last = S[t][S[t].length-1] || {};
     if(t==='trades') S.trades.push({id:uid(), date:today, type:'BUY', symbol:'', qty:'', price:'', fee:'', ccy:last.ccy||'USD', fx:last.fx||''});
     if(t==='divs') S.divs.push({id:uid(), date:today, symbol:'', country:last.country||'US', gross:'', wht:'', ccy:last.ccy||'USD', fx:last.fx||''});
@@ -2018,7 +1952,6 @@ function saddAutoWht(st, sym){
   st.b = n(st.a) > 0 ? +(n(st.a)*c[3]/100).toFixed(4) : '';
 }
 function saddRow(x){
-  if(READONLY) return '';
   const st = saddState(x);
   if(st.type!=='BUY' && st.type!=='SELL') st.type = 'BUY';
   if(st.fx === '' && !st.fxManual) saddAutoFx(st);
@@ -2046,7 +1979,6 @@ function saddRow(x){
   </tfoot>`;
 }
 function saddBox(x){
-  if(READONLY) return '';
   const st = saddState(x);
   if(st.type!=='BUY' && st.type!=='SELL') st.type = 'BUY';
   if(st.fx === '' && !st.fxManual) saddAutoFx(st);
@@ -2224,11 +2156,9 @@ function describeRec(t, r){
     return `${r.type==='SELL'?'ขาย':'ซื้อ'} ${sym} ${fq(n(r.qty))} หุ้น ราคา ${fmt(n(r.price),2)} ${r.ccy||''} วันที่ ${d}`;
   }
   if(t==='divs') return `เงินปันผล ${sym} ${fmt(n(r.gross),2)} ${r.ccy||''} วันที่ ${d}`;
-  if(t==='gold') return `${r.type==='SELL'?'ขาย':'ซื้อ'}${GPN[r.product]||'ทอง'} ${fq(n(r.weight)).replace(/\.?0+$/,'')} บาท ราคา ${fmt(n(r.price),0)} วันที่ ${d}`;
   return `${r.dir==='OUT'?'โอนออก':'โอนเข้าไทย'} ${fmt(n(r.amount))} บาท วันที่ ${d}`;
 }
 function confirmDelete(t, id, after){
-  if(READONLY){ toast('โหมดอ่านอย่างเดียว — ลบไม่ได้'); return; }
   const r = (S[t]||[]).find(x=>String(x.id)===String(id));
   if(!r){ toast('ไม่พบรายการนี้ — ลองโหลดหน้าใหม่แล้วลบอีกครั้ง'); render(); return; }
   let desc = 'รายการนี้'; try{ desc = describeRec(t, r); }catch(_){}
@@ -2251,7 +2181,8 @@ const byDate = arr => { const d = sortDesc() ? -1 : 1;
   return arr.map((x,i)=>[x,i]).sort((a,b)=> d*((a[0].date||'9').localeCompare(b[0].date||'9') || TORD(a[0].type)-TORD(b[0].type) || a[1]-b[1])).map(x=>x[0]); };
 const SORTH = label => `<th class="sorth" data-sorth title="คลิกเพื่อสลับลำดับวันที่">${label} <span class="sarr">${sortDesc()?'▼':'▲'}</span><span class="s2" style="display:block;font-size:10.5px;font-weight:400">${sortDesc()?'ล่าสุดก่อน':'เก่าสุดก่อน'}</span></th>`;
 const QS = {trades:{fxManual:false}, divs:{fxManual:false, whtManual:false}, remits:{}};
-const today = () => new Date().toISOString().slice(0,10);
+const localISO = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today = () => localISO();
 const q = (t,f) => document.querySelector(`#qa-${t} [data-q="${f}"]`);
 const qv = (t,f) => { const el = q(t,f); return el ? (el.hasAttribute('data-date') ? parseDate(el.value) : el.value) : ''; };
 const qset = (t,f,v) => { const el = q(t,f); if(el) el.value = el.hasAttribute('data-date') ? fmtDate(v) : (v ?? ''); };
@@ -2356,7 +2287,7 @@ function qaRefresh(t){
   const H = k => box.querySelector(`[data-h="${k}"]`);
   if(t==='trades' || t==='divs'){
     const dl = document.getElementById('sym-list'); if(dl) dl.innerHTML = knownSymbols().map(s=>`<option value="${esc(s)}">`).join('');
-    const fx = n(qv(t,'fx')), Lx = QS[t].fxInfo;
+    const Lx = QS[t].fxInfo;
     H('fx').innerHTML = QS[t].fxManual ? 'กรอกเอง' : Lx ? `<span style="${Lx.stale?'color:var(--warn)':''}">อัตโนมัติ ${fmtDate(Lx.on)}${Lx.stale?' (ล่าสุดที่มี)':''}</span>` : '<span style="color:var(--warn)">ไม่พบอัตรา — กรอกเอง</span>';
   }
   if(t==='trades' && qv(t,'type')==='SPLIT'){
@@ -2572,9 +2503,10 @@ document.getElementById('csv-file').addEventListener('change', async e=>{
   const file = e.target.files[0]; if(!file) return;
   const kind = document.getElementById('csv-kind').value;
   try{
-    const rows = parseCSV(await file.text()); let added = 0;
+    const rows = parseCSV(await file.text()); let added = 0, skipped = 0;
+    if(rows.length) histPush('ก่อนนำเข้า CSV');
     for(const r of rows){
-      const date = normDate(r.date); if(!date) continue;
+      const date = parseDate(normDate(r.date)); if(!date){ skipped++; continue; }
       if(kind==='trades' && /^(SPLIT|REVERSE)/i.test(r.type||'')){ S.trades.push({id:uid(), date, type:'SPLIT', symbol:(r.symbol||'').toUpperCase(), rfrom:n(r.ratio_from)||1, rto:n(r.ratio_to)||n(r.qty)}); added++; continue; }
       if(kind==='trades'){ const ty = (r.type||'').toUpperCase(); S.trades.push({id:uid(), date, type: ty.startsWith('S')?'SELL':'BUY', symbol:(r.symbol||'').toUpperCase(), qty:Math.abs(n(r.qty)), price:n(r.price), fee:Math.abs(n(r.fee)), ccy:(r.currency||'USD').toUpperCase(), fx:n(r.fx)}); }
       if(kind==='divs') S.divs.push({id:uid(), date, symbol:(r.symbol||'').toUpperCase(), gross:n(r.gross), wht:Math.abs(n(r.wht)), ccy:(r.currency||'USD').toUpperCase(), fx:n(r.fx), country:CMAP[(r.country||'').toUpperCase()]?(r.country||'').toUpperCase():'XX'});
@@ -2583,7 +2515,7 @@ document.getElementById('csv-file').addEventListener('change', async e=>{
       added++;
     }
     if(kind==='trades'||kind==='divs') S[kind].forEach(x=>{ if(x.type!=='SPLIT' && !n(x.fx)) autoFx(x); });
-    save(); render(); toast(`นำเข้า ${added} รายการ`);
+    save(); render(); toast(`นำเข้า ${added} รายการ${skipped ? ` · ข้ามแถวที่วันที่ไม่ถูกต้อง ${skipped} แถว` : ''}`);
   }catch(err){ toast('อ่านไฟล์ไม่สำเร็จ'); }
   e.target.value = '';
 });
@@ -2593,7 +2525,7 @@ document.getElementById('btn-copy').onclick = async () => {
   try{ await navigator.clipboard.writeText(txt); toast('คัดลอกข้อมูลสำรองแล้ว — วางเก็บในไฟล์ .json'); }catch(_){ document.getElementById('json-box').select(); toast('เลือกข้อความแล้ว กด Ctrl/Cmd+C เพื่อคัดลอก'); }
 };
 function restore(txt){
-  try{ const o = JSON.parse(txt); histPush('ก่อนกู้คืนจาก JSON'); if(!o.settings) throw 0; S = Object.assign(defaults(), o, {settings:Object.assign(defaults().settings, o.settings)}); save(); render(); toast('กู้คืนข้อมูลแล้ว'); }
+  try{ const o = JSON.parse(txt); histPush('ก่อนกู้คืนจาก JSON'); if(!o || typeof o !== 'object' || !o.settings) throw 0; for(const t of TBLS){ if(o[t] == null) o[t] = []; else if(!Array.isArray(o[t])) throw 0; else o[t] = o[t].filter(r=>r && typeof r === 'object'); } S = Object.assign(defaults(), o, {settings:Object.assign(defaults().settings, o.settings)}); save(); render(); toast('กู้คืนข้อมูลแล้ว'); }
   catch(_){ toast('ข้อมูล JSON ไม่ถูกต้อง'); }
 }
 document.getElementById('btn-restore').onclick = () => restore(document.getElementById('json-box').value);
@@ -2615,7 +2547,6 @@ function setSync(state){
     saving:['☁ กำลังบันทึก…',''],
     saved:[`☁ บันทึกในฐานข้อมูลแล้ว ${t}`,'ข้อมูลเก็บใน Supabase ภายใต้บัญชีของคุณ เปิดจากเครื่องไหนก็เห็นข้อมูลชุดเดียวกัน'],
     loaded:[`☁ โหลดข้อมูลจากฐานข้อมูลแล้ว ${t}`,'ข้อมูลเก็บใน Supabase ภายใต้บัญชีของคุณ'],
-    readonly:['👁 โหมดอ่านอย่างเดียว',''],
     error:['⚠ บันทึกในฐานข้อมูลไม่สำเร็จ','ข้อมูลยังอยู่ในเครื่องนี้ จะลองใหม่เมื่อแก้ไขครั้งถัดไป'],
   }[state] || ['',''];
   if(el){ el.textContent = M[0]; el.title = M[1]; el.dataset.state = state; }
@@ -2793,7 +2724,7 @@ authEl('au-signup').onclick = () => authDo('signup');
 authEl('au-forgot').onclick = e => { e.preventDefault(); authDo('forgot'); };
 authEl('au-local').onclick = e => { e.preventDefault(); try{ localStorage.setItem(LS+'-nologin','1'); }catch(_){} authHide(); };
 authEl('auth').addEventListener('keydown', e=>{ e.stopPropagation(); if(e.key==='Enter' && e.target.id==='au-email'){ e.preventDefault(); authEl('au-pass').focus(); } }, true);
-const APP_VERSION = '1.2.0', APP_BUILD = '2026-11-14';
+const APP_VERSION = '1.2.1', APP_BUILD = '2026-11-14';
 function doLogout(){
   confirmBox('ออกจากระบบ? ข้อมูลยังอยู่ในฐานข้อมูล และสำเนาในเครื่องนี้จะถูกล้าง', async () => {
     try{ if(CLOUD.timer){ clearTimeout(CLOUD.timer); CLOUD.timer = null; await cloudPush(); } }catch(_){}
@@ -2827,7 +2758,7 @@ async function cloudStart(user){
   CLOUD.uid = user.id; CLOUD.email = user.email || ''; CLOUD.known = newKnown(); CLOUD.tomb = {}; CLOUD.fx = {};
   if(AUTH.mode !== 'newpass') authHide();
   let prev = null; try{ prev = localStorage.getItem(LS+'-uid'); }catch(_){}
-  if(prev && prev !== user.id){ if(hasData(S)) histPush('ก่อนสลับบัญชี'); S = defaults(); sigReset(); try{ localStorage.setItem(LS, JSON.stringify(S)); }catch(_){} render(); }
+  if(prev && prev !== user.id){ try{ localStorage.removeItem(HKEY); }catch(_){} S = defaults(); sigReset(); try{ localStorage.setItem(LS, JSON.stringify(S)); }catch(_){} render(); }
   try{ localStorage.setItem(LS+'-uid', user.id); localStorage.removeItem(LS+'-nologin'); }catch(_){}
   CLOUD.base = true; setSync('connecting');
   try{
@@ -2842,13 +2773,13 @@ async function cloudStart(user){
 function cloudStop(){
   const was = CLOUD.uid;
   CLOUD.base = null; CLOUD.uid = null; CLOUD.email = ''; clearTimeout(CLOUD.timer); CLOUD.timer = null;
-  if(was && AUTH.wipe){ S = defaults(); sigReset(); try{ localStorage.setItem(LS, JSON.stringify(S)); localStorage.removeItem(LS+'-uid'); }catch(_){} render(); }
+  if(was && AUTH.wipe){ try{ localStorage.removeItem(HKEY); }catch(_){} S = defaults(); sigReset(); try{ localStorage.setItem(LS, JSON.stringify(S)); localStorage.removeItem(LS+'-uid'); }catch(_){} render(); }
   AUTH.wipe = false;
   setSync('local');
   let skip = false; try{ skip = localStorage.getItem(LS+'-nologin') === '1'; }catch(_){}
   if(was || !skip) authShow('login');
 }
-(function cloudInit(){
+function cloudInit(){
   if(!window.supabase || typeof window.supabase.createClient !== 'function'){ setSync('offline'); return; }
   try{ CLOUD.sb = window.supabase.createClient(SB_URL, SB_KEY); }catch(_){ setSync('offline'); return; }
   setSync('local');
@@ -2858,7 +2789,9 @@ function cloudStop(){
     if(u){ if(u.id !== CLOUD.uid) cloudStart(u); }
     else if(ev === 'INITIAL_SESSION' || ev === 'SIGNED_OUT') cloudStop();
   }, 0); });
-})();
+}
+// the deferred library script has run by DOMContentLoaded; the page itself already works from local data before that
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', cloudInit); else cloudInit();
 
 
 /* ================= MOBILE MODE ================= */
@@ -2956,7 +2889,7 @@ function renderMList(t, C){
 document.getElementById('fab').addEventListener('click', ()=>{ if(EDIT){ const t = EDIT.t; EDIT = null; qaMode(t,false); } sheetOpen(TAB); });
 document.getElementById('sheetbg').addEventListener('click', ()=>{ sheetClose(); closeMore(); sheetBg(false); });
 document.addEventListener('click', e=>{
-  const c = e.target.closest('.mcard'); if(c){ if(READONLY) return; openEdit(c.dataset.mt, c.dataset.mid); return; }
+  const c = e.target.closest('.mcard'); if(c){ openEdit(c.dataset.mt, c.dataset.mid); return; }
   if(e.target.closest('[data-qclose]')){ sheetClose(); return; }
   const del = e.target.closest('[data-qdel]');
   if(del && EDIT){ const {t, id} = EDIT; confirmDelete(t, id, ()=>sheetClose()); return; }
@@ -2972,88 +2905,6 @@ if(MQ_MOBILE && MQ_MOBILE.addEventListener) MQ_MOBILE.addEventListener('change',
 document.querySelectorAll('input[type=number]').forEach(i=>i.setAttribute('inputmode','decimal'));
 new MutationObserver(()=>document.querySelectorAll('input[type=number]:not([inputmode])').forEach(i=>i.setAttribute('inputmode','decimal'))).observe(document.body,{childList:true,subtree:true});
 
-
-/* ================= READ-ONLY SHARE ================= */
-let READONLY = false, RO_PREVIEW = false, RO_SNAP = null;
-const SHARE = {db:null, owner:false, meta:null};
-function shareSnapshot(includeTax){
-  const st = JSON.parse(JSON.stringify(S.settings));
-  if(!includeTax){ for(const k of ['salary','salaryWht','otherInc','otherExp','allow','otherWht','principal']) st[k] = 0; }
-  return {v:1, includeTax:!!includeTax, settings:st, trades:S.trades, divs:S.divs, remits:S.remits, customFx:S.customFx||{}};
-}
-async function sharePublish(){
-  if(!SHARE.db || !SHARE.owner) return false;
-  const inc = !!S.settings.shareTax;
-  const js = JSON.stringify(shareSnapshot(inc)), ch = chunkStr(js);
-  for(let i=0;i<ch.length;i++) await SHARE.db.doc(`share/p_${i}`).set({s:ch[i]});
-  const prevN = (SHARE.meta && SHARE.meta.parts) || 0;
-  for(let i=ch.length;i<prevN;i++) await SHARE.db.doc(`share/p_${i}`).delete();
-  SHARE.meta = {v:1, parts:ch.length, includeTax:inc, publishedAt:Date.now()};
-  await SHARE.db.doc('share/meta').set(SHARE.meta);
-  return true;
-}
-async function shareStop(){
-  if(!SHARE.db || !SHARE.owner) return;
-  const n = (SHARE.meta && SHARE.meta.parts) || 0;
-  await SHARE.db.doc('share/meta').delete();
-  for(let i=0;i<n;i++) await SHARE.db.doc(`share/p_${i}`).delete();
-  SHARE.meta = null; S.settings.shareOn = false; save();
-}
-async function shareLoad(){
-  const m = await SHARE.db.doc('share/meta').get();
-  if(!m.exists) return null;
-  const meta = m.data(); SHARE.meta = meta;
-  const snaps = await Promise.all(Array.from({length:meta.parts||0}, (_,i)=>SHARE.db.doc(`share/p_${i}`).get()));
-  if(snaps.some(x=>!x.exists)) return null;
-  const snap = JSON.parse(snaps.map(x=>x.data().s||'').join(''));
-  snap.publishedAt = meta.publishedAt; return snap;
-}
-function enterReadOnly(snap, preview){
-  READONLY = true; RO_PREVIEW = !!preview; RO_SNAP = snap;
-  CLOUD.base = null; clearTimeout(CLOUD.timer);           // never write while viewing
-  const next = defaults();
-  next.settings = Object.assign(defaults().settings, snap.settings||{}, {theme:S.settings.theme});
-  next.trades = snap.trades||[]; next.divs = snap.divs||[]; next.remits = snap.remits||[]; next.gold = snap.gold||[]; next.customFx = snap.customFx||{};
-  S = next;
-  document.body.classList.add('ro');
-  document.body.classList.toggle('ro-notax', !snap.includeTax);
-  const when = snap.publishedAt ? new Date(snap.publishedAt) : null;
-  const ts = when ? `${fmtDate(when.toISOString().slice(0,10))} ${when.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})}` : '';
-  const b = document.getElementById('robanner');
-  b.innerHTML = `<b>โหมดอ่านอย่างเดียว</b><span>ข้อมูล ณ ${ts}${snap.includeTax?'':' · ไม่รวมเงินได้อื่นในไทยและยอดภาษี'}</span>${preview?'<button type="button" class="btn sm" id="ro-exit">ออกจากตัวอย่าง</button>':''}`;
-  const ex = document.getElementById('ro-exit'); if(ex) ex.onclick = ()=>{ try{ history.replaceState(null,'','#data'); }catch(_){} location.reload(); };
-  setSync('readonly');
-  if(['data'].includes(TAB) || (!snap.includeTax && TAB==='summary') || TAB==='setup') document.querySelector('#nav button[data-tab="dash"]').click();
-  else render();
-}
-function lockReadOnly(){
-  if(!READONLY) return;
-  const keep = new Set(['grp-mode','dgrp-mode','stk-year','stk-show']);
-  document.querySelectorAll('main input, main select, main textarea').forEach(el=>{ if(!keep.has(el.id)) el.disabled = true; });
-}
-function renderShareCard(){
-  const box = document.getElementById('share-card'); if(!box) return;
-  if(!SHARE.db || !SHARE.owner){ box.innerHTML = `<p class="sub">ต้องเปิดแอปขณะลงชื่อเข้าใช้ในฐานะเจ้าของแอปจึงจะสร้างลิงก์อ่านอย่างเดียวได้</p>`; return; }
-  const m = SHARE.meta, when = m && m.publishedAt ? new Date(m.publishedAt) : null;
-  box.innerHTML = `
-    <div class="shstate ${m?'on':''}">${m ? `<b>กำลังแชร์</b> · อัปเดตล่าสุด ${fmtDate(when.toISOString().slice(0,10))} ${when.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})} · ${m.includeTax?'รวมเงินได้อื่นในไทยและยอดภาษี':'เฉพาะรายการหุ้น ปันผล และการโอนเงิน'}` : '<b>ยังไม่ได้แชร์</b>'}</div>
-    <label class="chk"><input type="checkbox" id="sh-tax" ${S.settings.shareTax?'checked':''}> <span>รวมเงินเดือน เงินได้อื่นในไทย และหน้าสรุปภาษี <span class="muted">(ปิดไว้ = ผู้ชมเห็นเฉพาะรายการหุ้น ปันผล และการโอนเงิน)</span></span></label>
-    <label class="chk"><input type="checkbox" id="sh-auto" ${S.settings.shareAuto!==false?'checked':''}> <span>อัปเดตข้อมูลที่แชร์ให้อัตโนมัติเมื่อฉันแก้ไข</span></label>
-    <div class="row" style="margin-top:10px">
-      <button class="btn" id="sh-pub">${m?'อัปเดตข้อมูลที่แชร์ตอนนี้':'เปิดการแชร์แบบอ่านอย่างเดียว'}</button>
-      ${m?'<button class="btn ghost" id="sh-prev">ดูตัวอย่างแบบผู้ชม</button><button class="btn del" id="sh-stop">หยุดแชร์</button>':''}
-    </div>
-    <ol class="shsteps">
-      <li>กด “${m?'อัปเดตข้อมูลที่แชร์ตอนนี้':'เปิดการแชร์แบบอ่านอย่างเดียว'}” ด้านบน</li>
-      <li>กดปุ่ม <b>Share</b> ของหน้านี้บน claude.ai แล้วเพิ่มอีเมลผู้ที่ต้องการให้ดู (หรือเปิดลิงก์) โดยเลือกสิทธิ์ <b>Viewer</b></li>
-      <li>คัดลอกลิงก์ส่งให้ผู้ชม เมื่อเขาเปิด (ลงชื่อเข้าใช้ claude.ai) จะเห็นข้อมูลของคุณในโหมดอ่านอย่างเดียว แก้ไขไม่ได้</li>
-    </ol>`;
-  document.getElementById('sh-tax').onchange = e=>{ S.settings.shareTax = e.target.checked; save(); };
-  document.getElementById('sh-auto').onchange = e=>{ S.settings.shareAuto = e.target.checked; save(); };
-  document.getElementById('sh-pub').onclick = async ()=>{ try{ await sharePublish(); S.settings.shareOn = true; save(); renderShareCard(); toast('อัปเดตข้อมูลที่แชร์แล้ว'); }catch(e){ toast('แชร์ไม่สำเร็จ — ลองใหม่อีกครั้ง'); } };
-  const pv = document.getElementById('sh-prev'); if(pv) pv.onclick = async ()=>{ try{ const snap = await shareLoad(); if(snap){ try{ history.replaceState(null,'','#readonly'); }catch(_){} enterReadOnly(snap, true); } }catch(_){ toast('โหลดตัวอย่างไม่สำเร็จ'); } };
-  const sp = document.getElementById('sh-stop'); if(sp) sp.onclick = ()=>confirmBox('หยุดแชร์? ผู้ชมจะไม่เห็นข้อมูลของคุณอีก (สิทธิ์การเข้าถึงหน้านี้ใน Share ยังคงอยู่)', async ()=>{ try{ await shareStop(); renderShareCard(); toast('หยุดแชร์แล้ว'); }catch(_){ toast('หยุดแชร์ไม่สำเร็จ'); } });
-}
 
 
 /* ================= CURRENCY CONVERTER ================= */
@@ -3194,7 +3045,7 @@ function barChartSVG(el, cats, series, opts){
 }
 function renderDash(C){
   const box = document.getElementById('dash'); if(!box) return;
-  const T = taxCalc(C), st = S.settings;
+  const T = taxCalc(C);
   const hold = Object.entries(C.H).filter(([,h])=>h.qty > 1e-9).map(([sym,h])=>({sym, cost:h.cost, qty:h.qty})).sort((a,b)=>b.cost-a.cost);
   const totalCost = hold.reduce((a,h)=>a+h.cost, 0);
   const realized = C.realized.reduce((a,r)=>a+r.gain, 0);
@@ -3230,14 +3081,13 @@ function renderDash(C){
     return `<li><span class="dd">${fmtDate(e.d)}</span><span class="tag ${tag}">${txt}</span><span class="dn">${val}</span><span class="dv num">${thb==null?'':fmt(thb,0)+' บาท'}</span></li>`;
   };
   const maxCost = hold.length ? hold[0].cost : 1;
-  const showTax = !READONLY || (RO_SNAP && RO_SNAP.includeTax);
   box.innerHTML = `
     <div class="dk">
       <div class="dtile"><span class="l">ต้นทุนหุ้นที่ถืออยู่</span><b class="num">${fmt(totalCost,0)}</b><span class="s">${hold.length} ตัว · บาท</span></div>
       <div class="dtile"><span class="l">กำไรจากการขาย (สะสม)</span><b class="num ${realized>=0?'pos':'neg'}">${realized>=0?'':'−'}${fmt(Math.abs(realized),0)}</b><span class="s">${C.realized.length} ครั้งที่ขาย · บาท</span></div>
       <div class="dtile"><span class="l">เงินปันผลสุทธิ (สะสม)</span><b class="num">${fmt(divNet,0)}</b><span class="s">ก่อนหักภาษี ${fmt(divGross,0)} บาท</span></div>
       <div class="dtile"><span class="l">เงินได้ที่ยังอยู่ต่างประเทศ</span><b class="num">${fmt(deferred,0)}</b><span class="s">ต้องเสียภาษีเมื่อนำเข้าไทย</span></div>
-      ${showTax ? `<button type="button" class="dtile hero" data-go2="summary"><span class="l">ภาษีปี ${be(T.Y)}</span><b class="num">${fmt(Math.abs(T.payable),0)}</b><span class="s">${T.payable<0?'ขอคืนได้':T.payable>0?'ต้องชำระเพิ่ม':'ไม่มีภาษีต้องชำระเพิ่ม'} · ดูรายละเอียด</span></button>` : ''}
+      <button type="button" class="dtile hero" data-go2="summary"><span class="l">ภาษีปี ${be(T.Y)}</span><b class="num">${fmt(Math.abs(T.payable),0)}</b><span class="s">${T.payable<0?'ขอคืนได้':T.payable>0?'ต้องชำระเพิ่ม':'ไม่มีภาษีต้องชำระเพิ่ม'} · ดูรายละเอียด</span></button>
     </div>
     <div class="dgrid">
       <div class="card dc wide">
@@ -3298,60 +3148,11 @@ function renderDash(C){
 })();
 
 
-/* ---- table cells: show as text; double-click (or Enter / F2) to edit ---- */
-let CELL_EDIT = null;
-function lockCells(){
-  document.querySelectorAll('main tr[data-tbl] [data-f]').forEach(el=>{
-    if(el === CELL_EDIT && document.activeElement === el) return;
-    el.classList.add('lk');
-    if(el.tagName === 'INPUT') el.readOnly = true;
-    el.title = 'ดับเบิลคลิกเพื่อแก้ไข';
-  });
-}
-function unlockCell(el){
-  if(!el || READONLY) return;
-  document.querySelectorAll('main tr[data-tbl] [data-f]:not(.lk)').forEach(x=>{ if(x!==el) relockCell(x, false); });
-  el.classList.remove('lk'); el.removeAttribute('title');
-  if(el.tagName === 'INPUT') el.readOnly = false;
-  el.dataset.orig = el.value; CELL_EDIT = el;
-  el.focus();
-  if(el.tagName === 'INPUT'){ try{ el.select(); }catch(_){} }
-  else { try{ el.showPicker && el.showPicker(); }catch(_){} }
-}
-function relockCell(el, revert){
-  if(!el) return;
-  if(revert && el.dataset.orig != null){ el.value = el.dataset.orig; }
-  el.classList.add('lk'); if(el.tagName === 'INPUT') el.readOnly = true; el.title = 'ดับเบิลคลิกเพื่อแก้ไข';
-  if(CELL_EDIT === el) CELL_EDIT = null;
-}
-document.addEventListener('dblclick', e=>{
-  const td = e.target.closest && e.target.closest('main tr[data-tbl] td'); if(!td) return;
-  const el = td.querySelector('[data-f]'); if(!el || !el.classList.contains('lk')) return;
-  e.preventDefault(); unlockCell(el);
-});
-document.addEventListener('keydown', e=>{
-  const el = e.target;
-  if(!el.closest || !el.closest('main tr[data-tbl]') || !el.dataset.f) return;
-  if(el.classList.contains('lk') && (e.key==='Enter' || e.key==='F2')){ e.preventDefault(); e.stopPropagation(); unlockCell(el); return; }
-  if(!el.classList.contains('lk') && e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); relockCell(el, true); el.focus(); }
-}, true);
-document.addEventListener('mousedown', e=>{
-  if(!CELL_EDIT) return;
-  const td = CELL_EDIT.closest('td');
-  if(td && td.contains(e.target)) return;
-  if(CAL && CAL.el.contains(e.target)) return;
-  const el = CELL_EDIT; setTimeout(()=>{ if(document.body.contains(el) && document.activeElement !== el) relockCell(el, false); }, 0);
-}, true);
-document.addEventListener('focusout', e=>{
-  const el = e.target;
-  if(el && el === CELL_EDIT){ setTimeout(()=>{ if(document.body.contains(el) && document.activeElement !== el && !(CAL && CAL.txt===el)) relockCell(el, false); }, 0); }
-});
-
 
 /* ---- stock summary: double-click a value to edit it in place ---- */
 let SED = null; // {cell, t, id, f}
 function sedOpen(cell){
-  if(READONLY || SED) return;
+  if(SED) return;
   const [t, id, f] = cell.dataset.ed.split('|');
   const r = (S[t]||[]).find(x=>String(x.id)===id); if(!r) return;
   SED = {cell, t, id, f};
@@ -3395,239 +3196,13 @@ document.addEventListener('dblclick', e=>{
 });
 
 
-/* ================= GOLD (Thailand) ================= */
-const GOLD_PRODUCTS = [['BAR','ทองคำแท่ง 96.5%'],['ORN','ทองรูปพรรณ'],['SAVE','ออมทอง / ทองออนไลน์']];
-const GPN = Object.fromEntries(GOLD_PRODUCTS);
-function computeGold(){
-  const list = (S.gold||[]).filter(g=>g.date).slice().sort((a,b)=>a.date.localeCompare(b.date) || (a.type==='BUY'?-1:1));
-  const P = {}, realized = [], warn = [], info = {};
-  for(const g of list){
-    const w = n(g.weight), pr = n(g.price), fee = n(g.fee), key = g.product || 'BAR';
-    if(!(w > 0) || !(pr > 0)){ warn.push(`รายการทองวันที่ ${fmtDate(g.date)} ข้อมูลไม่ครบ (น้ำหนัก/ราคา)`); continue; }
-    const p = P[key] || (P[key] = {lots:[], w:0, cost:0});
-    if(g.type === 'BUY'){
-      const c = w*pr + fee; p.lots.push({w, cpw:c/w}); p.w += w; p.cost += c; info[g.id] = {hold:p.w};
-    } else {
-      let sw = w; if(w > p.w + 1e-9){ warn.push(`ขายทอง (${GPN[key]}) วันที่ ${fmtDate(g.date)} ${fq(w)} บาท มากกว่าที่ถืออยู่ (${fq(p.w)} บาท)`); sw = p.w; }
-      let cost = 0;
-      if(S.settings.costMethod === 'AVG'){ const avg = p.w > 0 ? p.cost/p.w : 0; cost = sw*avg; p.lots = p.w - sw > 1e-12 ? [{w:p.w - sw, cpw:avg}] : []; }
-      else { let rem = sw; while(rem > 1e-12 && p.lots.length){ const l = p.lots[0], t = Math.min(l.w, rem); cost += t*l.cpw; l.w -= t; rem -= t; if(l.w <= 1e-12) p.lots.shift(); } }
-      p.w = p.lots.reduce((a,l)=>a+l.w,0); p.cost = p.lots.reduce((a,l)=>a+l.w*l.cpw,0);
-      const proceeds = w*pr - fee;
-      realized.push({id:g.id, date:g.date, product:key, w, proceeds, cost, gain:proceeds - cost});
-      info[g.id] = {hold:p.w, cost, gain:proceeds - cost};
-    }
-  }
-  return {P, realized, warn, info};
-}
-function goldYear(G, Y){
-  const rs = G.realized.filter(r=>yr(r.date) === Y);
-  const proceeds = rs.reduce((a,r)=>a+r.proceeds,0), cost = rs.reduce((a,r)=>a+r.cost,0), net = proceeds - cost;
-  const trade = (S.settings.goldMode || 'trade') === 'trade';
-  return {count:rs.length, proceeds, cost, net, taxable: trade ? Math.max(0, net) : 0, gross: trade ? Math.max(0, proceeds) : 0, trade};
-}
-function goldHoldAt(product, date){
-  let h = 0;
-  const list = (S.gold||[]).filter(g=>(g.product||'BAR')===product && g.date && (!date || g.date <= date)).sort((a,b)=>a.date.localeCompare(b.date) || (a.type==='BUY'?-1:1));
-  for(const g of list) h = Math.max(0, h + (g.type==='BUY'?1:-1)*n(g.weight));
-  return h;
-}
-const GF = {type:'BUY'};
-function goldFormHTML(){
-  const L = S.qaLast || {};
-  return `<div class="qh"><b>เพิ่มรายการทองคำ</b><span>น้ำหนักเป็น “บาททองคำ” · ราคาเป็นบาทต่อ 1 บาททองคำ · Enter ไปช่องถัดไป · Esc ล้างค่า</span></div>
-    <div class="qg">
-      <label class="f">วันที่${DATE(L.gdate||today(),'id="g-date"')}</label>
-      <label class="f">ประเภท<div class="seg" id="g-seg"><button type="button" data-gv="BUY" class="on">ซื้อ</button><button type="button" data-gv="SELL">ขาย</button></div><span class="hint"></span></label>
-      <label class="f">ชนิดทอง<select id="g-product">${GOLD_PRODUCTS.map(p=>`<option value="${p[0]}" ${p[0]===(L.gproduct||'BAR')?'selected':''}>${p[1]}</option>`).join('')}</select><span class="hint"></span></label>
-      <div class="f">น้ำหนัก (บาท)<input type="number" step="any" min="0" inputmode="decimal" id="g-weight" placeholder="เช่น 1 หรือ 0.25"><span class="hint" id="g-hold"></span></div>
-      <label class="f">ราคา/บาททองคำ<input type="number" step="any" min="0" inputmode="decimal" id="g-price" placeholder="เช่น 45,000"><span class="hint"></span></label>
-      <label class="f">ค่ากำเหน็จ/ค่าธรรมเนียม<input type="number" step="any" min="0" inputmode="decimal" id="g-fee"><span class="hint"></span></label>
-      <label class="f">หมายเหตุ<input type="text" id="g-note" placeholder="เช่น ร้าน / แอป"><span class="hint"></span></label>
-      <div class="qbtns"><button class="btn" type="button" id="g-add">+ เพิ่มรายการซื้อ</button><button class="btn ghost" type="button" id="g-clear" title="ล้างค่าที่กรอกทั้งหมด (Esc)">ล้างฟอร์ม</button></div>
-    </div><div class="prev" id="g-prev"></div><div class="err" id="g-err"></div>`;
-}
-function goldFormRefresh(){
-  const sell = GF.type === 'SELL', d = parseDate((document.getElementById('g-date')||{}).value || '') || today();
-  const prod = (document.getElementById('g-product')||{}).value || 'BAR', hold = goldHoldAt(prod, d);
-  const w = n(document.getElementById('g-weight').value), pr = n(document.getElementById('g-price').value), fee = n(document.getElementById('g-fee').value);
-  document.getElementById('g-hold').innerHTML = `ถืออยู่ ณ ${fmtDate(d)} ${fq(hold)} บาท${sell && hold>0 ? ` · <a data-gall="${Math.round(hold*1e7)/1e7}">ขายทั้งหมด</a>` : ''}${sell && w > hold + 1e-9 ? ' <b style="color:var(--bad)">· ขายเกินที่ถือ</b>' : ''}`;
-  document.getElementById('g-prev').innerHTML = w && pr ? `${sell?'ได้รับสุทธิ':'จ่ายรวม'} ≈ <b class="num">${fmt(w*pr + (sell?-fee:fee))}</b> บาท` : '';
-  document.getElementById('g-add').textContent = sell ? '+ เพิ่มรายการขาย' : '+ เพิ่มรายการซื้อ';
-  document.querySelectorAll('#g-seg button').forEach(b=>b.classList.toggle('on', b.dataset.gv === GF.type));
-}
-function goldSubmit(){
-  const err = document.getElementById('g-err'); err.textContent = '';
-  const date = parseDate(document.getElementById('g-date').value), w = n(document.getElementById('g-weight').value), pr = n(document.getElementById('g-price').value);
-  const bad = []; if(!date) bad.push('g-date'); if(!(w>0)) bad.push('g-weight'); if(!(pr>0)) bad.push('g-price');
-  document.querySelectorAll('#gold-form .bad').forEach(x=>x.classList.remove('bad'));
-  if(bad.length){ bad.forEach(id=>document.getElementById(id).classList.add('bad')); err.textContent = 'กรุณากรอกช่องที่ไฮไลต์ให้ครบ (ตัวเลขต้องมากกว่า 0)'; focusEl(document.getElementById(bad[0])); return; }
-  const product = document.getElementById('g-product').value, id = uid();
-  S.gold = S.gold || [];
-  S.gold.push({id, date, type:GF.type, product, weight:w, price:pr, fee:n(document.getElementById('g-fee').value), note:document.getElementById('g-note').value});
-  S.qaLast = Object.assign(S.qaLast||{}, {gdate:date, gproduct:product});
-  ['g-weight','g-price','g-fee','g-note'].forEach(i=>document.getElementById(i).value = '');
-  LAST_ADDED = id; save(); render(); toast('เพิ่มรายการทองแล้ว');
-  setTimeout(()=>focusEl(document.getElementById('g-weight')), 30);
-}
-function goldClear(){
-  GF.type = 'BUY';
-  document.getElementById('g-date').value = fmtDate(today());
-  ['g-weight','g-price','g-fee','g-note'].forEach(i=>document.getElementById(i).value = '');
-  document.getElementById('g-product').value = 'BAR';
-  document.getElementById('g-err').textContent = '';
-  goldFormRefresh(); focusEl(document.getElementById('g-weight'));
-}
-function renderGold(){
-  const G = computeGold(), Y = +S.settings.taxYear, GY = goldYear(G, Y), mode = S.settings.goldMode || 'trade';
-  const form = document.getElementById('gold-form');
-  if(!form.dataset.built){ form.innerHTML = goldFormHTML(); form.dataset.built = '1'; }
-  goldFormRefresh();
-  document.querySelectorAll('input[name=goldmode]').forEach(r=>r.checked = r.value === mode);
-  document.getElementById('gold-warn').innerHTML = G.warn.length ? `<div class="warn"><ul>${G.warn.map(w=>`<li>${w}</li>`).join('')}</ul></div>` : '';
-  // KPIs
-  const holdW = Object.values(G.P).reduce((a,p)=>a+p.w,0), holdC = Object.values(G.P).reduce((a,p)=>a+p.cost,0);
-  document.getElementById('gold-kpis').innerHTML = `
-    <div class="kpi"><div class="l">ทองที่ถืออยู่</div><div class="v num">${fq(holdW).replace(/\.?0+$/,'')} บาท</div></div>
-    <div class="kpi"><div class="l">ต้นทุนทองที่ถืออยู่</div><div class="v num">${fmt(holdC,0)}</div></div>
-    <div class="kpi"><div class="l">กำไร/ขาดทุนจากการขาย ปี ${be(Y)}</div><div class="v num ${GY.net>=0?'pos':'neg'}">${GY.net<0?'−':''}${fmt(Math.abs(GY.net),0)}</div></div>
-    <div class="kpi hl"><div class="l">${mode==='trade' ? `เงินได้ 40(8) ที่ต้องนำไปคำนวณภาษี ปี ${be(Y)}` : 'ได้รับยกเว้นตามมาตรา 42(9)'}</div><div class="v num">${mode==='trade' ? fmt(GY.taxable,0) : '—'}</div></div>`;
-  // table
-  const prodOpts = GOLD_PRODUCTS;
-  const rows = byDate(S.gold||[]).map(g=>{
-    const i = G.info[g.id] || {}, sell = g.type === 'SELL', v = n(g.weight)*n(g.price) + (sell?-1:1)*n(g.fee);
-    return `<tr data-tbl="gold" data-id="${g.id}">
-      <td>${DATE(g.date,'data-f="date"')}</td>
-      <td>${SEL([['BUY','ซื้อ'],['SELL','ขาย']], g.type, 'type')}</td>
-      <td>${SEL(prodOpts, g.product||'BAR', 'product')}</td>
-      <td>${INP('number', g.weight, 'weight')}</td>
-      <td>${INP('number', g.price, 'price')}</td>
-      <td>${INP('number', g.fee, 'fee')}</td>
-      <td class="r num">${fmt(v)}</td>
-      <td class="r num">${sell && i.gain!=null ? `<span class="${i.gain>=0?'pos':'neg'}">${fmt(i.gain)}</span>` : ''}</td>
-      <td>${INP('text', g.note, 'note')}</td>
-      <td class="act"><button class="btn sm del" data-del title="ลบ">✕</button></td></tr>`;
-  }).join('');
-  document.getElementById('t-gold').innerHTML = `<thead><tr>${SORTH('วันที่')}<th>ประเภท</th><th>ชนิดทอง</th><th>น้ำหนัก (บาท)</th><th>ราคา/บาท</th><th>ค่ากำเหน็จ</th><th class="r">มูลค่า (บาท)</th><th class="r">กำไร/ขาดทุน</th><th>หมายเหตุ</th><th></th></tr></thead><tbody>${rows || '<tr><td colspan="10" class="muted">ยังไม่มีรายการ</td></tr>'}</tbody>`;
-  // yearly summary
-  const years = [...new Set(G.realized.map(r=>yr(r.date)))].sort((a,b)=>b-a);
-  document.getElementById('t-goldy').innerHTML = `<thead><tr><th>ปีภาษี</th><th class="r">ครั้งที่ขาย</th><th class="r">เงินที่ได้จากการขาย</th><th class="r">ต้นทุน</th><th class="r">กำไร/ขาดทุนสุทธิ</th><th class="r">ต้องนำไปเสียภาษี</th></tr></thead><tbody>${
-    years.map(y=>{ const g = goldYear(G, y); return `<tr${y===Y?' class="hlrow"':''}><td>${be(y)}</td><td class="r num">${g.count}</td><td class="r num">${fmt(g.proceeds)}</td><td class="r num">${fmt(g.cost)}</td><td class="r num ${g.net>=0?'pos':'neg'}">${fmt(g.net)}</td><td class="r num"><b>${g.trade?fmt(g.taxable):'ยกเว้น'}</b></td></tr>`; }).join('') || '<tr><td colspan="6" class="muted">ยังไม่มีการขาย</td></tr>'
-  }</tbody>`;
-  // holdings
-  const hs = Object.entries(G.P).filter(([,p])=>p.w > 1e-9);
-  document.getElementById('t-goldh').innerHTML = `<thead><tr><th>ชนิดทอง</th><th class="r">น้ำหนักคงเหลือ (บาท)</th><th class="r">ต้นทุนรวม</th><th class="r">ต้นทุนเฉลี่ย/บาท</th></tr></thead><tbody>${
-    hs.map(([k,p])=>`<tr><td>${GPN[k]||k}</td><td class="r num">${fq(p.w)}</td><td class="r num">${fmt(p.cost)}</td><td class="r num">${fmt(p.cost/p.w)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">ไม่มีทองคงเหลือ</td></tr>'}</tbody>`;
-}
-// form events
-document.getElementById('gold-form').addEventListener('click', e=>{
-  const b = e.target.closest('#g-seg button'); if(b){ GF.type = b.dataset.gv; goldFormRefresh(); return; }
-  if(e.target.closest('#g-add')){ goldSubmit(); return; }
-});
-document.getElementById('gold-form').addEventListener('pointerdown', e=>{
-  const a = e.target.closest('[data-gall]'); if(!a) return; e.preventDefault(); document.getElementById('g-weight').value = a.dataset.gall; goldFormRefresh();
-});
-document.getElementById('gold-form').addEventListener('input', ()=>goldFormRefresh());
-document.getElementById('gold-form').addEventListener('change', ()=>goldFormRefresh());
-document.getElementById('gold-form').addEventListener('keydown', e=>{
-  if(e.key === 'Escape' && !CAL){ e.preventDefault(); e.stopPropagation(); goldClear(); toast('ล้างค่าที่กรอกแล้ว'); return; }
-  if(e.key !== 'Enter' || e.isComposing) return;
-  e.preventDefault(); e.stopPropagation();
-  const order = ['g-date','g-product','g-weight','g-price','g-fee','g-note'];
-  const i = order.indexOf(e.target.id);
-  if(e.ctrlKey || e.metaKey || i === order.length-1 || i < 0) goldSubmit(); else focusEl(document.getElementById(order[i+1]));
-}, true);
-document.querySelectorAll('input[name=goldmode]').forEach(r=>r.addEventListener('change', e=>{ S.settings.goldMode = e.target.value; save(); render(); }));
-
-
 document.addEventListener('click', e=>{
   const qc = e.target.closest && e.target.closest('[data-qclear]');
   if(qc){ if(EDIT && EDIT.t===qc.dataset.qclear){ const t = EDIT.t; EDIT = null; qaMode(t, false); } qaClear(qc.dataset.qclear); toast('ล้างฟอร์มแล้ว'); return; }
-  if(e.target.closest && e.target.closest('#g-clear, #g-clear2')){ goldClear(); toast('ล้างฟอร์มแล้ว'); return; }
   const sc = e.target.closest && e.target.closest('[data-saclear]');
   if(sc){ saddClear(sc.closest('.saddbox').dataset.sym); toast('ล้างฟอร์มแล้ว'); }
 });
 
-
-/* ---- duplicate finder: records identical in every field the user entered ---- */
-const DUP_FIELDS = {
-  trades: r => r.type==='SPLIT' ? ['SPLIT', r.date, (r.symbol||'').toUpperCase().trim(), n(r.rfrom), n(r.rto)]
-                                : [r.type, r.date, (r.symbol||'').toUpperCase().trim(), n(r.qty), n(r.price), n(r.fee), (r.ccy||'').toUpperCase(), n(r.fx)],
-  divs:   r => [r.date, (r.symbol||'').toUpperCase().trim(), r.country||'', n(r.gross), n(r.wht), (r.ccy||'').toUpperCase(), n(r.fx)],
-  remits: r => [r.dir==='OUT'?'OUT':'IN', r.date, n(r.amount), String(r.income||''), (r.note||'').trim()],
-};
-function findDups(){
-  const out = [];
-  for(const t of ['trades','divs','remits']){
-    const m = new Map();
-    for(const r of (S[t]||[])){ const k = JSON.stringify(DUP_FIELDS[t](r)); if(!m.has(k)) m.set(k, []); m.get(k).push(r); }
-    for(const list of m.values()) if(list.length > 1) out.push({t, list});
-  }
-  out.sort((a,b)=> (a.list[0].date||'').localeCompare(b.list[0].date||''));
-  return out;
-}
-const DUP_T = {trades:'ซื้อขายหุ้น', divs:'เงินปันผล', remits:'โอนเงิน'};
-function dupRemove(groups){
-  histPush('ก่อนลบรายการซ้ำ');
-  let removed = 0;
-  for(const g of groups){ const drop = new Set(g.list.slice(1)); removed += drop.size; S[g.t] = S[g.t].filter(r=>!drop.has(r)); }
-  save(); render(); toast(`ลบรายการซ้ำแล้ว ${removed} รายการ (เก็บไว้รายการละ 1)`);
-}
-function renderDups(){
-  const el = document.getElementById('dup-list'); if(!el) return;
-  const groups = findDups();
-  const buyGroups = groups.filter(g=>g.t==='trades' && g.list[0].type==='BUY');
-  if(!groups.length){ el.innerHTML = `<div class="shstate on">✓ ไม่พบรายการซ้ำ — ตรวจแล้ว ซื้อขายหุ้น ${S.trades.length} · ปันผล ${S.divs.length} · โอนเงิน ${S.remits.length} รายการ</div>`; return; }
-  const extra = groups.reduce((a,g)=>a+g.list.length-1, 0);
-  el.innerHTML = `<div class="warn">พบ <b>${groups.length}</b> กลุ่มที่ซ้ำกัน (รายการเกิน ${extra} รายการ)${buyGroups.length?` · เป็นรายการซื้อหุ้น ${buyGroups.length} กลุ่ม`:''}</div>
-    <div class="tablewrap"><table><thead><tr><th>ประเภทข้อมูล</th><th>รายการ</th><th class="r">จำนวนที่ซ้ำ</th><th></th></tr></thead><tbody>${
-      groups.map((g,i)=>`<tr><td>${DUP_T[g.t]}</td><td>${esc(describeRec(g.t, g.list[0]))}</td><td class="r num"><b>${g.list.length}</b> รายการ</td><td class="r"><button class="btn sm ghost" data-dupone="${i}">ลบที่ซ้ำ (เก็บ 1)</button></td></tr>`).join('')
-    }</tbody></table></div>
-    <div class="row" style="margin-top:10px;justify-content:flex-end"><button class="btn danger" id="dup-all">ลบรายการซ้ำทั้งหมด (${extra} รายการ)</button></div>`;
-  el.querySelectorAll('[data-dupone]').forEach(b=>b.onclick = ()=>{ const g = groups[+b.dataset.dupone];
-    confirmBox(`ลบรายการซ้ำของ “${describeRec(g.t, g.list[0])}” ${g.list.length-1} รายการ? (เก็บไว้ 1 รายการ กู้คืนได้จากประวัติข้อมูล)`, ()=>dupRemove([g])); });
-  document.getElementById('dup-all').onclick = ()=>confirmBox(`ลบรายการซ้ำทั้งหมด ${extra} รายการ? (แต่ละกลุ่มเก็บไว้ 1 รายการ กู้คืนได้จากประวัติข้อมูล)`, ()=>dupRemove(groups));
-}
-function findNearDups(){
-  const DAY = 864e5, out = [], exact = new Set(findDups().flatMap(g=>g.list.slice(1)));
-  const scan = (t, keyFn, list) => {
-    const m = new Map();
-    for(const r of list){ if(!r.date || exact.has(r)) continue; const k = keyFn(r); if(!m.has(k)) m.set(k, []); m.get(k).push(r); }
-    for(const arr of m.values()){
-      if(arr.length < 2) continue;
-      arr.sort((a,b)=>a.date.localeCompare(b.date));
-      for(let i=0;i<arr.length;i++) for(let j=i+1;j<arr.length;j++){
-        const d = Math.abs(Date.parse(arr[j].date) - Date.parse(arr[i].date)) / DAY;
-        if(d > 3) break;
-        if(JSON.stringify(DUP_FIELDS[t](arr[i])) !== JSON.stringify(DUP_FIELDS[t](arr[j]))) out.push({t, a:arr[i], b:arr[j], days:Math.round(d)});
-      }
-    }
-  };
-  scan('trades', r=>[r.type, (r.symbol||'').toUpperCase().trim(), n(r.qty)].join('|'), (S.trades||[]).filter(r=>r.type!=='SPLIT'));
-  scan('divs', r=>[(r.symbol||'').toUpperCase().trim(), n(r.gross)].join('|'), S.divs||[]);
-  out.sort((x,y)=>x.a.date.localeCompare(y.a.date));
-  return out;
-}
-function renderNearDups(){
-  const el = document.getElementById('near-list'); if(!el) return;
-  const pairs = findNearDups();
-  if(!pairs.length){ el.innerHTML = '<div class="shstate on">✓ ไม่พบรายการที่คล้ายกันจนน่าสงสัย</div>'; return; }
-  const cell = (r, o, f, fmtf) => { const v = fmtf(r), diff = fmtf(o) !== v; return `<td class="r num"${diff?' style="font-weight:700;color:var(--warn)"':''}>${v}</td>`; };
-  const row = (p, r, o) => p.t==='trades'
-    ? `<tr><td${r.date!==o.date?' style="font-weight:700;color:var(--warn)"':''}>${fmtDate(r.date)}</td>${cell(r,o,'price',x=>fmt(n(x.price),4))}${cell(r,o,'fee',x=>fmt(n(x.fee),2))}${cell(r,o,'fx',x=>fmt(n(x.fx),4))}<td class="r num">${fmt((n(r.qty)*n(r.price)+(r.type==='SELL'?-1:1)*n(r.fee))*n(r.fx))}</td><td class="r"><button class="btn sm del" data-ndel="${p.t}|${esc(r.id)}" title="ลบรายการนี้">✕</button></td></tr>`
-    : `<tr><td${r.date!==o.date?' style="font-weight:700;color:var(--warn)"':''}>${fmtDate(r.date)}</td>${cell(r,o,'wht',x=>fmt(n(x.wht),4))}<td class="r num">-</td>${cell(r,o,'fx',x=>fmt(n(x.fx),4))}<td class="r num">${fmt(n(r.gross)*n(r.fx))}</td><td class="r"><button class="btn sm del" data-ndel="${p.t}|${esc(r.id)}" title="ลบรายการนี้">✕</button></td></tr>`;
-  el.innerHTML = `<div class="warn">พบ <b>${pairs.length}</b> คู่ที่คล้ายกัน · ช่องที่ต่างกันแสดงเป็นสีส้ม · กด ✕ ที่รายการที่ต้องการลบ (ถามยืนยันก่อนทุกครั้ง)</div>` + pairs.map(p=>{
-    const h = p.t==='trades' ? `${p.a.type==='SELL'?'ขาย':'ซื้อ'} ${esc((p.a.symbol||'').toUpperCase())} ${fq(n(p.a.qty))} หุ้น` : `ปันผล ${esc((p.a.symbol||'').toUpperCase())} ${fmt(n(p.a.gross),2)} ${esc(p.a.ccy||'')}`;
-    const th = p.t==='trades' ? '<th>วันที่</th><th class="r">ราคา</th><th class="r">ค่าธรรมเนียม</th><th class="r">อัตรา</th><th class="r">มูลค่า (บาท)</th><th></th>' : '<th>วันที่</th><th class="r">ภาษีหัก</th><th class="r"></th><th class="r">อัตรา</th><th class="r">ปันผล (บาท)</th><th></th>';
-    return `<div class="nearpair"><div class="nph"><b>${h}</b><span>${p.days ? `วันที่ห่างกัน ${p.days} วัน` : 'วันเดียวกัน'}</span></div><div class="tablewrap"><table><thead><tr>${th}</tr></thead><tbody>${row(p,p.a,p.b)}${row(p,p.b,p.a)}</tbody></table></div></div>`;
-  }).join('') + '<style>.nearpair{margin-top:10px}.nearpair .nph{display:flex;gap:10px;align-items:baseline;margin-bottom:4px}.nearpair .nph span{font-size:12.5px;color:var(--muted)}</style>';
-}
-document.addEventListener('click', e=>{ const b = e.target.closest && e.target.closest('[data-ndel]'); if(!b) return; const [t, id] = b.dataset.ndel.split('|'); confirmDelete(t, id); });
-function renderDupBanner(){
-  const el = document.getElementById('dup-banner'); if(!el) return;
-  const g = findDups().filter(x=>x.t==='trades');
-  el.innerHTML = g.length ? `<div class="warn">พบรายการซื้อขายที่ซ้ำกันทุกประการ ${g.length} กลุ่ม (เกิน ${g.reduce((a,x)=>a+x.list.length-1,0)} รายการ) · <a class="dlink" data-go2="data" onclick="setTimeout(()=>document.getElementById('dup-card').scrollIntoView({behavior:'smooth'}),60)">ตรวจและลบรายการซ้ำ</a></div>` : '';
-}
 
 // initial
 qaBuild();
